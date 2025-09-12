@@ -1,0 +1,55 @@
+.navbar {
+    background-color: var(--secondary-color);
+    box-shadow: 0 0.125rem 0.625rem rgba(0,0,0,0.2);
+    padding: 0.5rem 0;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    color: var(--primary-color);
+    font-size: 1.5rem;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.logo:hover {
+    color: #e56700;
+}
+
+.logoIcon {
+    margin-right: 0.5rem;
+}
+
+.logoImage {
+    max-height: 100px; /* Adjust as needed */
+    max-width: 280px; /* Adjust as needed */
+    height: auto;
+    width: auto;
+}
+
+.navLink {
+    color: white !important;
+    font-weight: 500;
+    margin: 0 0.5rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.25rem;
+    transition: color 0.3s, background-color 0.3s;
+}
+
+.navLink:hover {
+    color: var(--primary-color) !important;
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.btnLogin {
+    background-color: var(--primary-color);
+    color: white !important;
+    border-radius: 0.25rem;
+    font-weight: bold;
+    transition: background-color 0.3s;
+}
+
+.btnLogin:hover {
+    background-color: #e56700;
+}
