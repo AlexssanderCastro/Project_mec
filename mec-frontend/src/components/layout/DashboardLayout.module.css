@@ -1,0 +1,44 @@
+.dashboardContainer {
+  display: flex;
+  min-height: 100vh;
+}
+
+.mainWrapper {
+  flex: 1;
+  margin-left: 260px;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: #f5f7fa;
+}
+
+.content {
+  flex: 1;
+  padding: 2rem;
+}
+
+/* Layout simples para CLIENTE (sem sidebar) */
+.simpleLayout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: #f5f7fa;
+}
+
+.simpleContent {
+  flex: 1;
+  padding: 2rem;
+  max-width: 1400px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+@media (max-width: 768px) {
+  .mainWrapper {
+    margin-left: 0;
+  }
+  
+  .content, .simpleContent {
+    padding: 1rem;
+  }
+}

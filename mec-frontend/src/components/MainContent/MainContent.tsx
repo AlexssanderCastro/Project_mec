@@ -6,7 +6,6 @@ import ramHomeImage from '../../assets/images/RAM-home.png';
 const MainContent: React.FC = () => {
   return (
     <main>
-      {/* Hero Section */}
       <section className={styles.hero}>
         <Container>
           <h2>Seu carro em boas mãos</h2>
@@ -16,7 +15,6 @@ const MainContent: React.FC = () => {
         </Container>
       </section>
 
-      {/* Services Section */}
       <section id="services" className={`${styles.section} ${styles.services}`}>
         <Container>
           <h2 className={styles.sectionTitle}>Nossos Serviços</h2>
@@ -88,7 +86,6 @@ const MainContent: React.FC = () => {
         </Container>
       </section>
 
-      {/* About Section */}
       <section id="about" className={`${styles.section} ${styles.about}`}>
         <Container>
           <Row className="align-items-center g-5">
@@ -109,7 +106,6 @@ const MainContent: React.FC = () => {
 
       
 
-      {/* Contact Section */}
       <section id="contact" className={`${styles.section} ${styles.contactOptions}`}>
         <Container>
           <h2 className={styles.sectionTitle}>Entre em Contato</h2>

@@ -1,0 +1,93 @@
+.funcionarioPage {
+  min-height: calc(100vh - 200px);
+}
+
+.header {
+  margin-bottom: 2rem;
+}
+
+.title {
+  color: #333;
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+}
+
+.subtitle {
+  color: #666;
+  font-size: 1rem;
+  margin: 0;
+}
+
+.formCard, .listCard, .tableCard {
+  border: none;
+  border-radius: 15px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  margin-bottom: 20px;
+}
+
+.cardTitle {
+  color: #333;
+  font-weight: 600;
+  font-size: 1.2rem;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+}
+
+.input {
+  border-radius: 8px;
+  padding: 12px;
+  border: 1px solid #dee2e6;
+}
+
+.input:focus {
+  border-color: #667eea;
+  box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+}
+
+.submitButton, .submitBtn {
+  width: 100%;
+  padding: 12px;
+  border-radius: 8px;
+  background: #3498db;
+  border: none;
+  font-weight: 600;
+  transition: transform 0.2s;
+}
+
+.submitButton:hover:not(:disabled), .submitBtn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+}
+
+.submitButton:disabled, .submitBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.table {
+  margin-top: 1rem;
+}
+
+.table thead {
+  background: #34495e;
+  color: white;
+}
+
+.table thead th {
+  font-weight: 600;
+  border: none;
+  padding: 12px;
+}
+
+.table tbody td {
+  padding: 12px;
+  vertical-align: middle;
+}
+
+.table tbody tr:hover {
+  background-color: #f8f9fa;
+}

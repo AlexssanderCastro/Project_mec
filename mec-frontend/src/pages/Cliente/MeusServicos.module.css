@@ -1,0 +1,194 @@
+.servicosPage {
+  min-height: calc(100vh - 200px);
+}
+
+.header {
+  margin-bottom: 2rem;
+}
+
+.title {
+  color: #333;
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+}
+
+.subtitle {
+  color: #666;
+  font-size: 1rem;
+  margin: 0;
+}
+
+/* Stats Cards */
+.statsCard {
+  border: none;
+  border-radius: 15px;
+  background: white;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s, box-shadow 0.3s;
+  height: 100%;
+}
+
+.statsCard:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 4px 16px rgba(102, 126, 234, 0.2);
+}
+
+.statsIcon {
+  width: 60px;
+  height: 60px;
+  border-radius: 12px;
+  background: #3498db;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.statsNumber {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: #333;
+  margin: 0.5rem 0;
+}
+
+.statsLabel {
+  color: #666;
+  font-size: 0.95rem;
+  margin: 0;
+}
+
+/* Serviço Card */
+.servicoCard {
+  border: none;
+  border-radius: 15px;
+  background: white;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.servicoCard:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+
+.servicoHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid #f0f0f0;
+}
+
+.servicoTitulo {
+  color: #333;
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin: 0;
+  display: flex;
+  align-items: center;
+}
+
+.servicoInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.infoItem {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: #666;
+}
+
+.infoItem i {
+  width: 24px;
+  color: #3498db;
+  font-size: 1.1rem;
+}
+
+.servicoDatas {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  height: 100%;
+  justify-content: space-between;
+}
+
+.dataItem {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.dataItem small {
+  font-size: 0.85rem;
+}
+
+.dataItem strong {
+  color: #333;
+  font-size: 1.1rem;
+}
+
+.valorServico {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1rem;
+  background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%);
+  border-radius: 10px;
+  text-align: center;
+}
+
+.valorServico small {
+  font-size: 0.85rem;
+}
+
+.valor {
+  color: #27ae60;
+  font-weight: 700;
+  font-size: 1.8rem;
+  margin: 0;
+}
+
+/* Empty State */
+.emptyCard {
+  border: none;
+  border-radius: 15px;
+  background: white;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.emptyState {
+  padding: 4rem 2rem;
+  text-align: center;
+}
+
+.emptyState h4 {
+  color: #333;
+  margin: 1rem 0 0.5rem;
+}
+
+@media (max-width: 768px) {
+  .servicoHeader {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  
+  .servicoDatas {
+    margin-top: 1.5rem;
+    flex-direction: row;
+    justify-content: space-between;
+  }
+  
+  .valorServico {
+    flex: 1;
+  }
+}

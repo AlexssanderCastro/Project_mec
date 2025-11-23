@@ -1,12 +1,98 @@
 import React from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { AuthProvider } from './contexts/AuthContext';
+import ProtectedRoute from './components/ProtectedRoute/ProtectedRoute';
 import Home from './pages/Home/Home';
+import Login from './pages/Login/Login';
+import Register from './pages/Register/Register';
+import Dashboard from './pages/Dashboard/Dashboard';
+import CadastroFuncionario from './pages/Dashboard/CadastroFuncionario';
+import MeusServicos from './pages/Cliente/MeusServicos';
+import Perfil from './pages/Perfil/Perfil';
 import Layout from './components/layout/Layout';
+import DashboardLayout from './components/layout/DashboardLayout';
+import 'bootstrap/dist/css/bootstrap.min.css';
+import '@fortawesome/fontawesome-free/css/all.min.css';
 
 const App: React.FC = () => {
   return (
-    <Layout>
-      <Home />
-    </Layout>
+    <AuthProvider>
+      <Router>
+        <Routes>
+          <Route path="/" element={
+            <Layout>
+              <Home />
+            </Layout>
+          } />
+          
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          
+          <Route path="/dashboard" element={
+            <ProtectedRoute allowedRoles={['GERENTE', 'MECANICO']}>
+              <DashboardLayout>
+                <Dashboard />
+              </DashboardLayout>
+            </ProtectedRoute>
+          } />
+
+          <Route path="/funcionarios" element={
+            <ProtectedRoute requiredRole="GERENTE">
+              <DashboardLayout>
+                <CadastroFuncionario />
+              </DashboardLayout>
+            </ProtectedRoute>
+          } />
+
+          <Route path="/meus-servicos" element={
+            <ProtectedRoute>
+              <DashboardLayout>
+                <MeusServicos />
+              </DashboardLayout>
+            </ProtectedRoute>
+          } />
+
+          <Route path="/meus-veiculos" element={
+            <ProtectedRoute allowedRoles={['CLIENTE']}>
+              <DashboardLayout>
+                <div style={{ padding: '2rem' }}>
+                  <h2>Meus Veículos - Em construção</h2>
+                </div>
+              </DashboardLayout>
+            </ProtectedRoute>
+          } />
+
+          <Route path="/agendar" element={
+            <ProtectedRoute allowedRoles={['CLIENTE']}>
+              <DashboardLayout>
+                <div style={{ padding: '2rem' }}>
+                  <h2>Agendar Serviço - Em construção</h2>
+                </div>
+              </DashboardLayout>
+            </ProtectedRoute>
+          } />
+
+          <Route path="/perfil" element={
+            <ProtectedRoute>
+              <DashboardLayout>
+                <Perfil />
+              </DashboardLayout>
+            </ProtectedRoute>
+          } />
+
+          <Route path="/unauthorized" element={
+            <div className="d-flex justify-content-center align-items-center" style={{ minHeight: '100vh' }}>
+              <div className="text-center">
+                <h1 className="display-1 text-danger">403</h1>
+                <h2>Acesso Negado</h2>
+                <p className="lead">Você não tem permissão para acessar esta página.</p>
+                <a href="/dashboard" className="btn btn-primary">Voltar ao Dashboard</a>
+              </div>
+            </div>
+          } />
+        </Routes>
+      </Router>
+    </AuthProvider>
   );
 };
 
