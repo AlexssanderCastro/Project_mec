@@ -14,7 +14,6 @@ const Dashboard: React.FC = () => {
       </div>
 
       {user?.role === 'GERENTE' ? (
-        // Dashboard para Gerente - Métricas e KPIs
         <>
           <Row className="mb-4">
             <Col md={6} lg={3} className="mb-3">
@@ -95,7 +94,6 @@ const Dashboard: React.FC = () => {
           </Row>
         </>
       ) : user?.role === 'CLIENTE' ? (
-        // Dashboard para Cliente - Meus Serviços
         <>
           <Row className="mb-4">
             <Col md={4} className="mb-3">
@@ -152,7 +150,6 @@ const Dashboard: React.FC = () => {
           </Row>
         </>
       ) : (
-        // Dashboard para Mecânico
         <>
           <Row className="mb-4">
             <Col md={4} className="mb-3">

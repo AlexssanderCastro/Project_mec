@@ -21,7 +21,6 @@
   margin: 0;
 }
 
-/* Stats Cards */
 .statsCard {
   border: none;
   border-radius: 15px;
@@ -62,7 +61,6 @@
   margin: 0;
 }
 
-/* Serviço Card */
 .servicoCard {
   border: none;
   border-radius: 15px;
@@ -157,7 +155,6 @@
   margin: 0;
 }
 
-/* Empty State */
 .emptyCard {
   border: none;
   border-radius: 15px;

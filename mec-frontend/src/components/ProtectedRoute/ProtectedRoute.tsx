@@ -9,9 +9,8 @@ interface ProtectedRouteProps {
 }
 
 const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, requiredRole, allowedRoles }) => {
-  const { isAuthenticated, hasRole, user } = useAuth();
+  const { isAuthenticated, hasRole } = useAuth();
 
-  // Verifica se há token no localStorage
   const token = localStorage.getItem('token');
   
   if (!isAuthenticated || !token) {

@@ -1,0 +1,539 @@
+import React, { useState, useEffect } from 'react';
+import { 
+  Container, 
+  Row, 
+  Col, 
+  Card, 
+  Table, 
+  Button, 
+  Form, 
+  InputGroup,
+  Badge,
+  Modal,
+  Alert,
+  Pagination,
+  Dropdown,
+  ButtonGroup
+} from 'react-bootstrap';
+import { produtoService } from '../../services/produtoService';
+import type { Produto, ProdutoRequest } from '../../services/produtoService';
+import styles from './GestaoProdutos.module.css';
+
+const GestaoProdutos: React.FC = () => {
+  const [produtos, setProdutos] = useState<Produto[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
+  
+  const [search, setSearch] = useState('');
+  const [page, setPage] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
+  const [totalElements, setTotalElements] = useState(0);
+  const [pageSize, setPageSize] = useState(10);
+  const [sortBy, setSortBy] = useState('id');
+  const [sortDir, setSortDir] = useState<'ASC' | 'DESC'>('DESC');
+  
+  const [showModal, setShowModal] = useState(false);
+  const [showReabastecerModal, setShowReabastecerModal] = useState(false);
+  const [modalMode, setModalMode] = useState<'create' | 'edit'>('create');
+  const [produtoSelecionado, setProdutoSelecionado] = useState<Produto | null>(null);
+  
+  const [formData, setFormData] = useState<ProdutoRequest>({
+    codigo: '',
+    nome: '',
+    descricao: '',
+    precoAtual: 0,
+    estoqueAtual: 0,
+  });
+  
+  const [quantidadeReabastecer, setQuantidadeReabastecer] = useState(0);
+
+  useEffect(() => {
+    carregarProdutos();
+  }, [page, pageSize, sortBy, sortDir, search]);
+
+  const carregarProdutos = async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const response = await produtoService.listarProdutos(page, pageSize, sortBy, sortDir, search);
+      setProdutos(response.content);
+      setTotalPages(response.totalPages);
+      setTotalElements(response.totalElements);
+    } catch (err: any) {
+      setError(err.response?.data?.message || 'Erro ao carregar produtos');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    setPage(0);
+    carregarProdutos();
+  };
+
+  const handleSort = (field: string) => {
+    if (sortBy === field) {
+      setSortDir(sortDir === 'ASC' ? 'DESC' : 'ASC');
+    } else {
+      setSortBy(field);
+      setSortDir('ASC');
+    }
+    setPage(0);
+  };
+
+  const abrirModalCadastro = () => {
+    setModalMode('create');
+    setFormData({
+      codigo: '',
+      nome: '',
+      descricao: '',
+      precoAtual: 0,
+      estoqueAtual: 0,
+    });
+    setShowModal(true);
+  };
+
+  const abrirModalEdicao = (produto: Produto) => {
+    setModalMode('edit');
+    setProdutoSelecionado(produto);
+    setFormData({
+      codigo: produto.codigo || '',
+      nome: produto.nome,
+      descricao: produto.descricao || '',
+      precoAtual: produto.precoAtual,
+      estoqueAtual: produto.estoqueAtual,
+    });
+    setShowModal(true);
+  };
+
+  const abrirModalReabastecer = (produto: Produto) => {
+    setProdutoSelecionado(produto);
+    setQuantidadeReabastecer(0);
+    setShowReabastecerModal(true);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setError('');
+    setSuccess('');
+
+    try {
+      if (modalMode === 'create') {
+        await produtoService.cadastrarProduto(formData);
+        setSuccess('Produto cadastrado com sucesso!');
+      } else if (produtoSelecionado) {
+        await produtoService.atualizarProduto(produtoSelecionado.id, formData);
+        setSuccess('Produto atualizado com sucesso!');
+      }
+      
+      setShowModal(false);
+      carregarProdutos();
+    } catch (err: any) {
+      setError(err.response?.data?.message || 'Erro ao salvar produto');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleReabastecer = async () => {
+    if (!produtoSelecionado || quantidadeReabastecer <= 0) {
+      setError('Quantidade deve ser maior que zero');
+      return;
+    }
+
+    setLoading(true);
+    setError('');
+    setSuccess('');
+
+    try {
+      await produtoService.reabastecerEstoque(produtoSelecionado.id, quantidadeReabastecer);
+      setSuccess(`Estoque reabastecido com ${quantidadeReabastecer} unidades!`);
+      setShowReabastecerModal(false);
+      carregarProdutos();
+    } catch (err: any) {
+      setError(err.response?.data?.message || 'Erro ao reabastecer estoque');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleExcluir = async (id: number) => {
+    if (!window.confirm('Tem certeza que deseja excluir este produto?')) {
+      return;
+    }
+
+    setLoading(true);
+    setError('');
+    setSuccess('');
+
+    try {
+      await produtoService.excluirProduto(id);
+      setSuccess('Produto excluído com sucesso!');
+      carregarProdutos();
+    } catch (err: any) {
+      setError(err.response?.data?.message || 'Erro ao excluir produto');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const getSortIcon = (field: string) => {
+    if (sortBy !== field) return <i className="fas fa-sort text-muted"></i>;
+    return sortDir === 'ASC' 
+      ? <i className="fas fa-sort-up text-primary"></i>
+      : <i className="fas fa-sort-down text-primary"></i>;
+  };
+
+  const getEstoqueColor = (estoque: number) => {
+    if (estoque === 0) return 'danger';
+    if (estoque <= 10) return 'warning';
+    return 'success';
+  };
+
+  return (
+    <Container fluid className={styles.gestaoProdutosPage}>
+      <div className={styles.header}>
+        <div>
+          <h1 className={styles.title}>
+            <i className="fas fa-box me-3"></i>
+            Gestão de Produtos
+          </h1>
+          <p className={styles.subtitle}>Gerencie o estoque e produtos da oficina</p>
+        </div>
+        <Button variant="primary" onClick={abrirModalCadastro} className={styles.btnNovo}>
+          <i className="fas fa-plus me-2"></i>
+          Novo Produto
+        </Button>
+      </div>
+
+      {error && <Alert variant="danger" dismissible onClose={() => setError('')}>{error}</Alert>}
+      {success && <Alert variant="success" dismissible onClose={() => setSuccess('')}>{success}</Alert>}
+
+      <Card className={styles.filterCard}>
+        <Card.Body>
+          <Row className="align-items-end">
+            <Col md={6}>
+              <Form onSubmit={handleSearch}>
+                <Form.Label>Pesquisar</Form.Label>
+                <InputGroup>
+                  <Form.Control
+                    type="text"
+                    placeholder="Nome, código ou descrição..."
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                  />
+                  <Button variant="primary" type="submit">
+                    <i className="fas fa-search"></i>
+                  </Button>
+                </InputGroup>
+              </Form>
+            </Col>
+            <Col md={3}>
+              <Form.Group>
+                <Form.Label>Ordenar por</Form.Label>
+                <Form.Select value={sortBy} onChange={(e) => { setSortBy(e.target.value); setPage(0); }}>
+                  <option value="id">ID</option>
+                  <option value="nome">Nome</option>
+                  <option value="codigo">Código</option>
+                  <option value="precoAtual">Preço</option>
+                  <option value="estoqueAtual">Estoque</option>
+                  <option value="dataCriacao">Data de Cadastro</option>
+                </Form.Select>
+              </Form.Group>
+            </Col>
+            <Col md={3}>
+              <Form.Group>
+                <Form.Label>Itens por página</Form.Label>
+                <Form.Select value={pageSize} onChange={(e) => { setPageSize(Number(e.target.value)); setPage(0); }}>
+                  <option value="5">5</option>
+                  <option value="10">10</option>
+                  <option value="25">25</option>
+                  <option value="50">50</option>
+                </Form.Select>
+              </Form.Group>
+            </Col>
+          </Row>
+        </Card.Body>
+      </Card>
+
+      <Card className={styles.tableCard}>
+        <Card.Body>
+          <div className={styles.tableInfo}>
+            <span>Total: {totalElements} produtos</span>
+          </div>
+          
+          {loading && <div className="text-center p-4"><i className="fas fa-spinner fa-spin fa-2x"></i></div>}
+          
+          {!loading && produtos.length === 0 && (
+            <div className="text-center p-5 text-muted">
+              <i className="fas fa-box-open fa-3x mb-3"></i>
+              <p>Nenhum produto encontrado</p>
+            </div>
+          )}
+
+          {!loading && produtos.length > 0 && (
+            <div className="table-responsive">
+              <Table hover className={styles.table}>
+                <thead>
+                  <tr>
+                    <th onClick={() => handleSort('id')} className={styles.sortable}>
+                      ID {getSortIcon('id')}
+                    </th>
+                    <th onClick={() => handleSort('codigo')} className={styles.sortable}>
+                      Código {getSortIcon('codigo')}
+                    </th>
+                    <th onClick={() => handleSort('nome')} className={styles.sortable}>
+                      Nome {getSortIcon('nome')}
+                    </th>
+                    <th>Descrição</th>
+                    <th onClick={() => handleSort('precoAtual')} className={styles.sortable}>
+                      Preço {getSortIcon('precoAtual')}
+                    </th>
+                    <th onClick={() => handleSort('estoqueAtual')} className={styles.sortable}>
+                      Estoque {getSortIcon('estoqueAtual')}
+                    </th>
+                    <th>Opções</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {produtos.map(produto => (
+                    <tr key={produto.id}>
+                      <td>{produto.id}</td>
+                      <td>
+                        {produto.codigo ? (
+                          <Badge bg="secondary">{produto.codigo}</Badge>
+                        ) : (
+                          <span className="text-muted">-</span>
+                        )}
+                      </td>
+                      <td className={styles.produtoNome}>{produto.nome}</td>
+                      <td className={styles.descricao}>
+                        {produto.descricao || <span className="text-muted">-</span>}
+                      </td>
+                      <td className={styles.preco}>
+                        R$ {produto.precoAtual.toFixed(2)}
+                      </td>
+                      <td>
+                        <Badge bg={getEstoqueColor(produto.estoqueAtual)}>
+                          {produto.estoqueAtual} un
+                        </Badge>
+                      </td>
+                      <td>
+                        <Dropdown as={ButtonGroup}>
+                          <Button
+                            variant="outline-primary"
+                            size="sm"
+                            onClick={() => abrirModalEdicao(produto)}
+                          >
+                            <i className="fas fa-edit"></i>
+                          </Button>
+
+                          <Dropdown.Toggle split variant="outline-primary" size="sm" />
+
+                          <Dropdown.Menu>
+                            <Dropdown.Item onClick={() => abrirModalReabastecer(produto)}>
+                              <i className="fas fa-plus-circle me-2"></i>
+                              Reabastecer
+                            </Dropdown.Item>
+                            <Dropdown.Divider />
+                            <Dropdown.Item 
+                              className="text-danger"
+                              onClick={() => handleExcluir(produto.id)}
+                            >
+                              <i className="fas fa-trash me-2"></i>
+                              Excluir
+                            </Dropdown.Item>
+                          </Dropdown.Menu>
+                        </Dropdown>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </Table>
+            </div>
+          )}
+
+          {totalPages > 1 && (
+            <div className="d-flex justify-content-center mt-4">
+              <Pagination>
+                <Pagination.First onClick={() => setPage(0)} disabled={page === 0} />
+                <Pagination.Prev onClick={() => setPage(page - 1)} disabled={page === 0} />
+                
+                {[...Array(totalPages)].map((_, index) => (
+                  <Pagination.Item
+                    key={index}
+                    active={index === page}
+                    onClick={() => setPage(index)}
+                  >
+                    {index + 1}
+                  </Pagination.Item>
+                ))}
+                
+                <Pagination.Next onClick={() => setPage(page + 1)} disabled={page === totalPages - 1} />
+                <Pagination.Last onClick={() => setPage(totalPages - 1)} disabled={page === totalPages - 1} />
+              </Pagination>
+            </div>
+          )}
+        </Card.Body>
+      </Card>
+
+      <Modal show={showModal} onHide={() => setShowModal(false)} size="lg">
+        <Modal.Header closeButton>
+          <Modal.Title>
+            <i className={`fas ${modalMode === 'create' ? 'fa-plus' : 'fa-edit'} me-2`}></i>
+            {modalMode === 'create' ? 'Novo Produto' : 'Editar Produto'}
+          </Modal.Title>
+        </Modal.Header>
+        <Form onSubmit={handleSubmit}>
+          <Modal.Body>
+            <Row>
+              <Col md={6}>
+                <Form.Group className="mb-3">
+                  <Form.Label>Nome *</Form.Label>
+                  <Form.Control
+                    type="text"
+                    value={formData.nome}
+                    onChange={(e) => setFormData({ ...formData, nome: e.target.value })}
+                    required
+                    placeholder="Ex: Pastilha de freio Dianteira"
+                  />
+                </Form.Group>
+              </Col>
+              <Col md={6}>
+                <Form.Group className="mb-3">
+                  <Form.Label>Código (SKU)</Form.Label>
+                  <Form.Control
+                    type="text"
+                    value={formData.codigo}
+                    onChange={(e) => setFormData({ ...formData, codigo: e.target.value })}
+                    placeholder="Ex: PAST-001"
+                  />
+                </Form.Group>
+              </Col>
+            </Row>
+
+            <Form.Group className="mb-3">
+              <Form.Label>Descrição</Form.Label>
+              <Form.Control
+                as="textarea"
+                rows={3}
+                value={formData.descricao}
+                onChange={(e) => setFormData({ ...formData, descricao: e.target.value })}
+                placeholder="Detalhes adicionais do produto..."
+              />
+            </Form.Group>
+
+            <Row>
+              <Col md={6}>
+                <Form.Group className="mb-3">
+                  <Form.Label>Preço Atual *</Form.Label>
+                  <InputGroup>
+                    <InputGroup.Text>R$</InputGroup.Text>
+                    <Form.Control
+                      type="number"
+                      step="0.01"
+                      value={formData.precoAtual}
+                      onChange={(e) => setFormData({ ...formData, precoAtual: parseFloat(e.target.value) })}
+                      required
+                    />
+                  </InputGroup>
+                </Form.Group>
+              </Col>
+              <Col md={6}>
+                <Form.Group className="mb-3">
+                  <Form.Label>Estoque Atual *</Form.Label>
+                  <Form.Control
+                    type="number"
+                    value={formData.estoqueAtual}
+                    onChange={(e) => setFormData({ ...formData, estoqueAtual: parseInt(e.target.value) })}
+                    required
+                  />
+                </Form.Group>
+              </Col>
+            </Row>
+          </Modal.Body>
+          <Modal.Footer>
+            <Button variant="secondary" onClick={() => setShowModal(false)}>
+              Cancelar
+            </Button>
+            <Button variant="primary" type="submit" disabled={loading}>
+              {loading ? (
+                <>
+                  <i className="fas fa-spinner fa-spin me-2"></i>
+                  Salvando...
+                </>
+              ) : (
+                <>
+                  <i className="fas fa-save me-2"></i>
+                  Salvar
+                </>
+              )}
+            </Button>
+          </Modal.Footer>
+        </Form>
+      </Modal>
+
+      <Modal show={showReabastecerModal} onHide={() => setShowReabastecerModal(false)}>
+        <Modal.Header closeButton>
+          <Modal.Title>
+            <i className="fas fa-plus-circle me-2"></i>
+            Reabastecer Estoque
+          </Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          {produtoSelecionado && (
+            <>
+              <Alert variant="info">
+                <strong>{produtoSelecionado.nome}</strong>
+                <br />
+                Estoque atual: <Badge bg={getEstoqueColor(produtoSelecionado.estoqueAtual)}>
+                  {produtoSelecionado.estoqueAtual} unidades
+                </Badge>
+              </Alert>
+
+              <Form.Group>
+                <Form.Label>Quantidade a adicionar *</Form.Label>
+                <Form.Control
+                  type="number"
+                  min="1"
+                  value={quantidadeReabastecer}
+                  onChange={(e) => setQuantidadeReabastecer(parseInt(e.target.value))}
+                  placeholder="Digite a quantidade"
+                />
+              </Form.Group>
+
+              {quantidadeReabastecer > 0 && (
+                <Alert variant="success" className="mt-3">
+                  Novo estoque: <strong>{produtoSelecionado.estoqueAtual + quantidadeReabastecer} unidades</strong>
+                </Alert>
+              )}
+            </>
+          )}
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="secondary" onClick={() => setShowReabastecerModal(false)}>
+            Cancelar
+          </Button>
+          <Button variant="success" onClick={handleReabastecer} disabled={loading || quantidadeReabastecer <= 0}>
+            {loading ? (
+              <>
+                <i className="fas fa-spinner fa-spin me-2"></i>
+                Reabastecendo...
+              </>
+            ) : (
+              <>
+                <i className="fas fa-check me-2"></i>
+                Reabastecer
+              </>
+            )}
+          </Button>
+        </Modal.Footer>
+      </Modal>
+    </Container>
+  );
+};
+
+export default GestaoProdutos;

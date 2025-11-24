@@ -7,6 +7,7 @@ import Login from './pages/Login/Login';
 import Register from './pages/Register/Register';
 import Dashboard from './pages/Dashboard/Dashboard';
 import CadastroFuncionario from './pages/Dashboard/CadastroFuncionario';
+import GestaoProdutos from './pages/Dashboard/GestaoProdutos';
 import MeusServicos from './pages/Cliente/MeusServicos';
 import Perfil from './pages/Perfil/Perfil';
 import Layout from './components/layout/Layout';
@@ -40,6 +41,14 @@ const App: React.FC = () => {
             <ProtectedRoute requiredRole="GERENTE">
               <DashboardLayout>
                 <CadastroFuncionario />
+              </DashboardLayout>
+            </ProtectedRoute>
+          } />
+
+          <Route path="/produtos" element={
+            <ProtectedRoute requiredRole="GERENTE">
+              <DashboardLayout>
+                <GestaoProdutos />
               </DashboardLayout>
             </ProtectedRoute>
           } />
