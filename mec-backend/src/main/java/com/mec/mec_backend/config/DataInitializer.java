@@ -1,15 +1,19 @@
 package com.mec.mec_backend.config;
 
+import java.math.BigDecimal;
+
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import com.mec.mec_backend.model.Cliente;
 import com.mec.mec_backend.model.Funcionario;
+import com.mec.mec_backend.model.Produto;
 import com.mec.mec_backend.model.Role;
 import com.mec.mec_backend.model.Usuario;
 import com.mec.mec_backend.repository.ClienteRepository;
 import com.mec.mec_backend.repository.FuncionarioRepository;
+import com.mec.mec_backend.repository.ProdutoRepository;
 import com.mec.mec_backend.repository.UsuarioRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -21,6 +25,7 @@ public class DataInitializer implements CommandLineRunner {
     private final UsuarioRepository usuarioRepository;
     private final ClienteRepository clienteRepository;
     private final FuncionarioRepository funcionarioRepository;
+    private final ProdutoRepository produtoRepository;
     private final PasswordEncoder passwordEncoder;
 
     @Override
@@ -72,6 +77,75 @@ public class DataInitializer implements CommandLineRunner {
             System.out.println("Gerente - user: gerente / senha: gerente123");
             System.out.println("Mecânico - user: mecanico / senha: mecanico123");
             System.out.println("Cliente - user: cliente / senha: cliente123");
+            System.out.println("===================================");
+        }
+        
+        if (produtoRepository.count() == 0) {
+            Produto produto1 = new Produto();
+            produto1.setCodigo("PAST-001");
+            produto1.setNome("Pastilha de Freio Dianteira");
+            produto1.setDescricao("Pastilha de freio cerâmica de alta performance para eixo dianteiro");
+            produto1.setPrecoAtual(new BigDecimal("85.90"));
+            produto1.setEstoqueAtual(25);
+            produtoRepository.save(produto1);
+
+            Produto produto2 = new Produto();
+            produto2.setCodigo("OLEO-001");
+            produto2.setNome("Óleo Motor Sintético 5W30");
+            produto2.setDescricao("Óleo sintético de alta qualidade para motores modernos");
+            produto2.setPrecoAtual(new BigDecimal("45.50"));
+            produto2.setEstoqueAtual(50);
+            produtoRepository.save(produto2);
+
+            Produto produto3 = new Produto();
+            produto3.setCodigo("FILTRO-001");
+            produto3.setNome("Filtro de Óleo");
+            produto3.setDescricao("Filtro de óleo original, compatível com diversos modelos");
+            produto3.setPrecoAtual(new BigDecimal("28.90"));
+            produto3.setEstoqueAtual(40);
+            produtoRepository.save(produto3);
+
+            Produto produto4 = new Produto();
+            produto4.setCodigo("FILTRO-002");
+            produto4.setNome("Filtro de Ar Condicionado");
+            produto4.setDescricao("Filtro de cabine com carvão ativado");
+            produto4.setPrecoAtual(new BigDecimal("35.00"));
+            produto4.setEstoqueAtual(15);
+            produtoRepository.save(produto4);
+
+            Produto produto5 = new Produto();
+            produto5.setCodigo("DISCO-001");
+            produto5.setNome("Disco de Freio Dianteiro");
+            produto5.setDescricao("Disco de freio ventilado, par");
+            produto5.setPrecoAtual(new BigDecimal("180.00"));
+            produto5.setEstoqueAtual(8);
+            produtoRepository.save(produto5);
+
+            Produto produto6 = new Produto();
+            produto6.setCodigo("VELA-001");
+            produto6.setNome("Vela de Ignição");
+            produto6.setDescricao("Jogo de 4 velas de ignição iridium");
+            produto6.setPrecoAtual(new BigDecimal("120.00"));
+            produto6.setEstoqueAtual(30);
+            produtoRepository.save(produto6);
+
+            Produto produto7 = new Produto();
+            produto7.setCodigo("CORREIA-001");
+            produto7.setNome("Correia Dentada");
+            produto7.setDescricao("Correia dentada original com kit completo");
+            produto7.setPrecoAtual(new BigDecimal("250.00"));
+            produto7.setEstoqueAtual(5);
+            produtoRepository.save(produto7);
+
+            Produto produto8 = new Produto();
+            produto8.setNome("Fluído de Freio DOT 4");
+            produto8.setDescricao("Fluído de freio de alta performance");
+            produto8.setPrecoAtual(new BigDecimal("22.90"));
+            produto8.setEstoqueAtual(20);
+            produtoRepository.save(produto8);
+
+            System.out.println("===================================");
+            System.out.println("Produtos de exemplo criados: 8 produtos");
             System.out.println("===================================");
         }
     }

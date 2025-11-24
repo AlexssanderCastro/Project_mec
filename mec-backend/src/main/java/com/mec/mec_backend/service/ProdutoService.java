@@ -1,0 +1,94 @@
+package com.mec.mec_backend.service;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.mec.mec_backend.dto.ProdutoRequest;
+import com.mec.mec_backend.model.Produto;
+import com.mec.mec_backend.repository.ProdutoRepository;
+
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+public class ProdutoService {
+    
+    private final ProdutoRepository produtoRepository;
+    
+    public Page<Produto> listarProdutos(Pageable pageable) {
+        return produtoRepository.findAll(pageable);
+    }
+    
+    public Page<Produto> buscarProdutos(String search, Pageable pageable) {
+        if (search == null || search.trim().isEmpty()) {
+            return produtoRepository.findAll(pageable);
+        }
+        return produtoRepository.searchProdutos(search.trim(), pageable);
+    }
+    
+    public Produto buscarPorId(Long id) {
+        return produtoRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Produto não encontrado"));
+    }
+    
+    @Transactional
+    public Produto cadastrarProduto(ProdutoRequest request) {
+        if (request.getCodigo() != null && !request.getCodigo().trim().isEmpty()) {
+            produtoRepository.findByCodigo(request.getCodigo())
+                    .ifPresent(p -> {
+                        throw new RuntimeException("Código de produto já existe");
+                    });
+        }
+        
+        Produto produto = new Produto();
+        produto.setCodigo(request.getCodigo());
+        produto.setNome(request.getNome());
+        produto.setDescricao(request.getDescricao());
+        produto.setPrecoAtual(request.getPrecoAtual());
+        produto.setEstoqueAtual(request.getEstoqueAtual() != null ? request.getEstoqueAtual() : 0);
+        
+        return produtoRepository.save(produto);
+    }
+    
+    @Transactional
+    public Produto atualizarProduto(Long id, ProdutoRequest request) {
+        Produto produto = buscarPorId(id);
+        
+        if (request.getCodigo() != null && !request.getCodigo().equals(produto.getCodigo())) {
+            produtoRepository.findByCodigo(request.getCodigo())
+                    .ifPresent(p -> {
+                        if (!p.getId().equals(id)) {
+                            throw new RuntimeException("Código de produto já existe");
+                        }
+                    });
+        }
+        
+        produto.setCodigo(request.getCodigo());
+        produto.setNome(request.getNome());
+        produto.setDescricao(request.getDescricao());
+        produto.setPrecoAtual(request.getPrecoAtual());
+        produto.setEstoqueAtual(request.getEstoqueAtual() != null ? request.getEstoqueAtual() : produto.getEstoqueAtual());
+        
+        return produtoRepository.save(produto);
+    }
+    
+    @Transactional
+    public void excluirProduto(Long id) {
+        Produto produto = buscarPorId(id);
+        produto.setAtivo(false);
+        produtoRepository.save(produto);
+    }
+    
+    @Transactional
+    public Produto reabastecerEstoque(Long id, Integer quantidade) {
+        if (quantidade <= 0) {
+            throw new RuntimeException("Quantidade deve ser maior que zero");
+        }
+        
+        Produto produto = buscarPorId(id);
+        produto.setEstoqueAtual(produto.getEstoqueAtual() + quantidade);
+        return produtoRepository.save(produto);
+    }
+}
