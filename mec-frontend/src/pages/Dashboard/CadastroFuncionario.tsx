@@ -192,7 +192,7 @@ const CadastroFuncionario: React.FC = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {funcionarios.map((func) => (
+                  {funcionarios && Array.isArray(funcionarios) && funcionarios.map((func) => (
                     <tr key={func.id}>
                       <td>{func.nome}</td>
                       <td>{func.username}</td>
@@ -205,7 +205,7 @@ const CadastroFuncionario: React.FC = () => {
                       </td>
                     </tr>
                   ))}
-                  {funcionarios.length === 0 && (
+                  {(!funcionarios || funcionarios.length === 0) && (
                     <tr>
                       <td colSpan={5} className="text-center text-muted">
                         Nenhum funcionário cadastrado

@@ -1,0 +1,148 @@
+.meusVeiculosPage {
+  padding: 2rem;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.title {
+  color: #2c3e50;
+  font-size: 2rem;
+  font-weight: 600;
+  margin: 0;
+  display: flex;
+  align-items: center;
+}
+
+.subtitle {
+  color: #7f8c8d;
+  margin: 0.5rem 0 0 0;
+  font-size: 1rem;
+}
+
+.btnNovo {
+  background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+  border: none;
+  padding: 0.75rem 1.5rem;
+  font-weight: 500;
+  box-shadow: 0 4px 6px rgba(52, 152, 219, 0.3);
+  transition: all 0.3s ease;
+}
+
+.btnNovo:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 12px rgba(52, 152, 219, 0.4);
+}
+
+.emptyCard {
+  border: 2px dashed #ddd;
+  background: #f9f9f9;
+  margin-top: 2rem;
+}
+
+.veiculoCard {
+  border: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+  height: 100%;
+}
+
+.veiculoCard:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+
+.veiculoHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  margin-bottom: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid #f0f0f0;
+}
+
+.veiculoTitulo {
+  color: #2c3e50;
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin: 0;
+  flex: 1;
+}
+
+.placaBadge {
+  font-size: 0.9rem;
+  padding: 0.5rem 0.75rem;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+.veiculoInfo {
+  margin-bottom: 1.5rem;
+}
+
+.infoItem {
+  display: flex;
+  align-items: start;
+  margin-bottom: 0.75rem;
+  color: #34495e;
+  font-size: 0.95rem;
+}
+
+.infoItem i {
+  min-width: 20px;
+}
+
+.observacoes {
+  font-style: italic;
+  color: #7f8c8d;
+}
+
+.veiculoActions {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}
+
+.veiculoActions button {
+  flex: 1;
+}
+
+.inputError {
+  border-color: #e74c3c !important;
+  background-color: #fff5f5 !important;
+}
+
+.errorMessage {
+  color: #e74c3c;
+  font-size: 0.875rem;
+  margin-top: 0.25rem;
+  display: flex;
+  align-items: center;
+}
+
+@media (max-width: 768px) {
+  .meusVeiculosPage {
+    padding: 1rem;
+  }
+
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .title {
+    font-size: 1.5rem;
+  }
+
+  .btnNovo {
+    width: 100%;
+  }
+}

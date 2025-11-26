@@ -11,10 +11,12 @@ import com.mec.mec_backend.model.Funcionario;
 import com.mec.mec_backend.model.Produto;
 import com.mec.mec_backend.model.Role;
 import com.mec.mec_backend.model.Usuario;
+import com.mec.mec_backend.model.Veiculo;
 import com.mec.mec_backend.repository.ClienteRepository;
 import com.mec.mec_backend.repository.FuncionarioRepository;
 import com.mec.mec_backend.repository.ProdutoRepository;
 import com.mec.mec_backend.repository.UsuarioRepository;
+import com.mec.mec_backend.repository.VeiculoRepository;
 
 import lombok.RequiredArgsConstructor;
 
@@ -26,6 +28,7 @@ public class DataInitializer implements CommandLineRunner {
     private final ClienteRepository clienteRepository;
     private final FuncionarioRepository funcionarioRepository;
     private final ProdutoRepository produtoRepository;
+    private final VeiculoRepository veiculoRepository;
     private final PasswordEncoder passwordEncoder;
 
     @Override
@@ -147,6 +150,48 @@ public class DataInitializer implements CommandLineRunner {
             System.out.println("===================================");
             System.out.println("Produtos de exemplo criados: 8 produtos");
             System.out.println("===================================");
+        }
+        
+        if (veiculoRepository.count() == 0) {
+            Cliente cliente = clienteRepository.findAll().stream().findFirst().orElse(null);
+            
+            if (cliente != null) {
+                Veiculo veiculo1 = new Veiculo();
+                veiculo1.setCliente(cliente);
+                veiculo1.setPlaca("ABC-1234");
+                veiculo1.setMarca("Honda");
+                veiculo1.setModelo("Civic");
+                veiculo1.setAno(2020);
+                veiculo1.setCor("Prata");
+                veiculo1.setAnoModelo("2021");
+                veiculo1.setObservacoes("Veículo em bom estado de conservação");
+                veiculoRepository.save(veiculo1);
+
+                Veiculo veiculo2 = new Veiculo();
+                veiculo2.setCliente(cliente);
+                veiculo2.setPlaca("XYZ-5678");
+                veiculo2.setMarca("Toyota");
+                veiculo2.setModelo("Corolla");
+                veiculo2.setAno(2019);
+                veiculo2.setCor("Branco");
+                veiculo2.setAnoModelo("2020");
+                veiculoRepository.save(veiculo2);
+
+                Veiculo veiculo3 = new Veiculo();
+                veiculo3.setCliente(cliente);
+                veiculo3.setPlaca("DEF-9012");
+                veiculo3.setMarca("Volkswagen");
+                veiculo3.setModelo("Gol");
+                veiculo3.setAno(2018);
+                veiculo3.setCor("Vermelho");
+                veiculo3.setAnoModelo("2018");
+                veiculo3.setObservacoes("Necessita manutenção preventiva");
+                veiculoRepository.save(veiculo3);
+
+                System.out.println("===================================");
+                System.out.println("Veículos de exemplo criados: 3 veículos");
+                System.out.println("===================================");
+            }
         }
     }
 }

@@ -17,6 +17,7 @@ import {
 } from 'react-bootstrap';
 import { produtoService } from '../../services/produtoService';
 import type { Produto, ProdutoRequest } from '../../services/produtoService';
+import ConfirmDialog from '../../components/ConfirmDialog/ConfirmDialog';
 import styles from './GestaoProdutos.module.css';
 
 const GestaoProdutos: React.FC = () => {
@@ -47,6 +48,9 @@ const GestaoProdutos: React.FC = () => {
   });
   
   const [quantidadeReabastecer, setQuantidadeReabastecer] = useState(0);
+  
+  const [showConfirmDialog, setShowConfirmDialog] = useState(false);
+  const [produtoToDelete, setProdutoToDelete] = useState<number | null>(null);
 
   useEffect(() => {
     carregarProdutos();
@@ -161,23 +165,33 @@ const GestaoProdutos: React.FC = () => {
   };
 
   const handleExcluir = async (id: number) => {
-    if (!window.confirm('Tem certeza que deseja excluir este produto?')) {
-      return;
-    }
+    setProdutoToDelete(id);
+    setShowConfirmDialog(true);
+  };
 
+  const confirmDelete = async () => {
+    if (produtoToDelete === null) return;
+
+    setShowConfirmDialog(false);
     setLoading(true);
     setError('');
     setSuccess('');
 
     try {
-      await produtoService.excluirProduto(id);
+      await produtoService.excluirProduto(produtoToDelete);
       setSuccess('Produto excluído com sucesso!');
       carregarProdutos();
     } catch (err: any) {
       setError(err.response?.data?.message || 'Erro ao excluir produto');
     } finally {
       setLoading(false);
+      setProdutoToDelete(null);
     }
+  };
+
+  const cancelDelete = () => {
+    setShowConfirmDialog(false);
+    setProdutoToDelete(null);
   };
 
   const getSortIcon = (field: string) => {
@@ -532,6 +546,17 @@ const GestaoProdutos: React.FC = () => {
           </Button>
         </Modal.Footer>
       </Modal>
+
+      <ConfirmDialog
+        show={showConfirmDialog}
+        title="Confirmar Exclusão"
+        message="Tem certeza que deseja excluir este produto? Esta ação não pode ser desfeita."
+        variant="danger"
+        confirmText="Excluir"
+        cancelText="Cancelar"
+        onConfirm={confirmDelete}
+        onCancel={cancelDelete}
+      />
     </Container>
   );
 };

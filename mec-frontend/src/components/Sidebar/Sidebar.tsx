@@ -37,6 +37,10 @@ const Sidebar: React.FC = () => {
               <i className="fas fa-box"></i>
               <span>Produtos</span>
             </NavLink>
+            <NavLink to="/veiculos" className={({ isActive }) => isActive ? `${styles.menuItem} ${styles.active}` : styles.menuItem}>
+              <i className="fas fa-car"></i>
+              <span>Veículos</span>
+            </NavLink>
             <NavLink to="/servicos" className={({ isActive }) => isActive ? `${styles.menuItem} ${styles.active}` : styles.menuItem}>
               <i className="fas fa-tools"></i>
               <span>Serviços</span>

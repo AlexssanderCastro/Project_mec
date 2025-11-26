@@ -1,0 +1,21 @@
+.header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border-bottom: none;
+}
+
+.header .btn-close {
+  filter: brightness(0) invert(1);
+}
+
+.body {
+  padding: 2rem;
+  font-size: 1.1rem;
+  text-align: center;
+}
+
+.footer {
+  border-top: none;
+  padding: 1rem 1.5rem;
+  background-color: #f8f9fa;
+}

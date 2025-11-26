@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute/ProtectedRoute';
 import Home from './pages/Home/Home';
@@ -8,7 +8,9 @@ import Register from './pages/Register/Register';
 import Dashboard from './pages/Dashboard/Dashboard';
 import CadastroFuncionario from './pages/Dashboard/CadastroFuncionario';
 import GestaoProdutos from './pages/Dashboard/GestaoProdutos';
+import GestaoVeiculos from './pages/Dashboard/GestaoVeiculos';
 import MeusServicos from './pages/Cliente/MeusServicos';
+import MeusVeiculos from './pages/Cliente/MeusVeiculos';
 import Perfil from './pages/Perfil/Perfil';
 import Layout from './components/layout/Layout';
 import DashboardLayout from './components/layout/DashboardLayout';
@@ -53,6 +55,14 @@ const App: React.FC = () => {
             </ProtectedRoute>
           } />
 
+          <Route path="/veiculos" element={
+            <ProtectedRoute requiredRole="GERENTE">
+              <DashboardLayout>
+                <GestaoVeiculos />
+              </DashboardLayout>
+            </ProtectedRoute>
+          } />
+
           <Route path="/meus-servicos" element={
             <ProtectedRoute>
               <DashboardLayout>
@@ -64,9 +74,7 @@ const App: React.FC = () => {
           <Route path="/meus-veiculos" element={
             <ProtectedRoute allowedRoles={['CLIENTE']}>
               <DashboardLayout>
-                <div style={{ padding: '2rem' }}>
-                  <h2>Meus Veículos - Em construção</h2>
-                </div>
+                <MeusVeiculos />
               </DashboardLayout>
             </ProtectedRoute>
           } />

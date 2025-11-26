@@ -34,6 +34,7 @@ public class ProdutoService {
     }
     
     @Transactional
+    @SuppressWarnings("UnnecessaryBoxing")
     public Produto cadastrarProduto(ProdutoRequest request) {
         if (request.getCodigo() != null && !request.getCodigo().trim().isEmpty()) {
             produtoRepository.findByCodigo(request.getCodigo())
@@ -47,7 +48,8 @@ public class ProdutoService {
         produto.setNome(request.getNome());
         produto.setDescricao(request.getDescricao());
         produto.setPrecoAtual(request.getPrecoAtual());
-        produto.setEstoqueAtual(request.getEstoqueAtual() != null ? request.getEstoqueAtual() : 0);
+        Integer estoqueInicial = request.getEstoqueAtual();
+        produto.setEstoqueAtual(estoqueInicial != null ? estoqueInicial : Integer.valueOf(0));
         
         return produtoRepository.save(produto);
     }
