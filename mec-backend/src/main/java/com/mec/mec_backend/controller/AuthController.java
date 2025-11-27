@@ -7,8 +7,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.mec.mec_backend.dto.AuthResponse;
+import com.mec.mec_backend.dto.ClienteRequest;
 import com.mec.mec_backend.dto.LoginRequest;
-import com.mec.mec_backend.dto.RegisterRequest;
 import com.mec.mec_backend.service.AuthService;
 
 import jakarta.validation.Valid;
@@ -27,7 +27,7 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<AuthResponse> register(@Valid @RequestBody RegisterRequest request) {
+    public ResponseEntity<AuthResponse> register(@Valid @RequestBody ClienteRequest request) {
         return ResponseEntity.ok(authService.registerCliente(request));
     }
 }

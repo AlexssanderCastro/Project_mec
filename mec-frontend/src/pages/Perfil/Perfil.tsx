@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Row, Col, Card, Form, Button, Alert } from 'react-bootstrap';
+import { Row, Col, Card, Form, Button, Toast, ToastContainer } from 'react-bootstrap';
 import { useAuth } from '../../contexts/AuthContext';
 import { usuarioService } from '../../services/usuarioService';
 import type { UpdatePerfilRequest } from '../../services/usuarioService';
@@ -177,9 +177,6 @@ const Perfil: React.FC = () => {
         </h1>
         <p className={styles.subtitle}>Gerencie suas informações pessoais e senha</p>
       </div>
-
-      {error && <Alert variant="danger" dismissible onClose={() => setError('')}>{error}</Alert>}
-      {success && <Alert variant="success" dismissible onClose={() => setSuccess('')}>{success}</Alert>}
 
       <Row>
         <Col lg={4} className="mb-4">
@@ -387,6 +384,21 @@ const Perfil: React.FC = () => {
           </Card>
         </Col>
       </Row>
+
+      <ToastContainer position="top-end" className="p-3" style={{ zIndex: 9999 }}>
+        <Toast show={!!success} onClose={() => setSuccess('')} delay={3000} autohide bg="success">
+          <Toast.Header>
+            <strong className="me-auto">Sucesso</strong>
+          </Toast.Header>
+          <Toast.Body className="text-white">{success}</Toast.Body>
+        </Toast>
+        <Toast show={!!error} onClose={() => setError('')} delay={5000} autohide bg="danger">
+          <Toast.Header>
+            <strong className="me-auto">Erro</strong>
+          </Toast.Header>
+          <Toast.Body className="text-white">{error}</Toast.Body>
+        </Toast>
+      </ToastContainer>
     </div>
   );
 };

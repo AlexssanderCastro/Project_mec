@@ -41,9 +41,9 @@ public class VeiculoResponse {
         
         ClienteSimpleResponse clienteResponse = new ClienteSimpleResponse();
         clienteResponse.setId(veiculo.getCliente().getId());
-        clienteResponse.setNome(veiculo.getCliente().getUsuario().getNome());
-        clienteResponse.setEmail(veiculo.getCliente().getUsuario().getEmail());
-        clienteResponse.setTelefone(veiculo.getCliente().getUsuario().getTelefone());
+        clienteResponse.setNome(veiculo.getCliente().getNome());
+        clienteResponse.setEmail(veiculo.getCliente().getEmail());
+        clienteResponse.setTelefone(veiculo.getCliente().getTelefone());
         response.setCliente(clienteResponse);
         
         response.setPlaca(veiculo.getPlaca());

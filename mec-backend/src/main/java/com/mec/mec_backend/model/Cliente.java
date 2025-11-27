@@ -29,6 +29,14 @@ public class Cliente {
     @JoinColumn(name = "usuario_id", nullable = false, unique = true)
     private Usuario usuario;
 
+    @Column(nullable = false)
+    private String nome;
+
+    @Column(nullable = false)
+    private String email;
+
+    private String telefone;
+
     @Column(name = "cpf", length = 14)
     private String cpf;
 

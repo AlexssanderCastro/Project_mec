@@ -22,7 +22,7 @@ public interface VeiculoRepository extends JpaRepository<Veiculo, Long> {
            "(LOWER(v.placa) LIKE LOWER(CONCAT('%', :search, '%')) OR " +
            "LOWER(v.marca) LIKE LOWER(CONCAT('%', :search, '%')) OR " +
            "LOWER(v.modelo) LIKE LOWER(CONCAT('%', :search, '%')) OR " +
-           "LOWER(v.cliente.usuario.nome) LIKE LOWER(CONCAT('%', :search, '%')))")
+           "LOWER(v.cliente.nome) LIKE LOWER(CONCAT('%', :search, '%')))")
     Page<Veiculo> searchVeiculos(@Param("search") String search, Pageable pageable);
     
     boolean existsByPlacaAndAtivoTrue(String placa);

@@ -34,45 +34,52 @@ public class DataInitializer implements CommandLineRunner {
     @Override
     public void run(String... args) {
         if (usuarioRepository.count() == 0) {
+            // Criar usuário gerente
             Usuario gerente = new Usuario();
             gerente.setUsername("gerente");
             gerente.setPassword(passwordEncoder.encode("gerente123"));
-            gerente.setNome("João Gerente");
-            gerente.setEmail("gerente@mastercar.com");
-            gerente.setTelefone("(11) 98888-8888");
             gerente.setRole(Role.GERENTE);
+            gerente.setAtivo(true);
             Usuario savedGerente = usuarioRepository.save(gerente);
 
+            // Criar funcionário gerente
             Funcionario funcGerente = new Funcionario();
             funcGerente.setUsuario(savedGerente);
-            funcGerente.setEspecialidade("Gestão");
+            funcGerente.setNome("João Gerente");
+            funcGerente.setEmail("gerente@mastercar.com");
+            funcGerente.setTelefone("(11) 98888-8888");
             funcionarioRepository.save(funcGerente);
 
+            // Criar usuário mecânico
             Usuario mecanico = new Usuario();
             mecanico.setUsername("mecanico");
             mecanico.setPassword(passwordEncoder.encode("mecanico123"));
-            mecanico.setNome("Carlos Mecânico");
-            mecanico.setEmail("mecanico@mastercar.com");
-            mecanico.setTelefone("(11) 97777-7777");
             mecanico.setRole(Role.MECANICO);
+            mecanico.setAtivo(true);
             Usuario savedMecanico = usuarioRepository.save(mecanico);
 
+            // Criar funcionário mecânico
             Funcionario funcMecanico = new Funcionario();
             funcMecanico.setUsuario(savedMecanico);
-            funcMecanico.setEspecialidade("Mecânica Geral");
+            funcMecanico.setNome("Carlos Mecânico");
+            funcMecanico.setEmail("mecanico@mastercar.com");
+            funcMecanico.setTelefone("(11) 97777-7777");
             funcionarioRepository.save(funcMecanico);
 
+            // Criar usuário cliente
             Usuario cliente = new Usuario();
             cliente.setUsername("cliente");
             cliente.setPassword(passwordEncoder.encode("cliente123"));
-            cliente.setNome("Maria Cliente");
-            cliente.setEmail("maria@email.com");
-            cliente.setTelefone("(11) 96666-6666");
             cliente.setRole(Role.CLIENTE);
+            cliente.setAtivo(true);
             Usuario savedCliente = usuarioRepository.save(cliente);
 
+            // Criar cliente
             Cliente clienteReg = new Cliente();
             clienteReg.setUsuario(savedCliente);
+            clienteReg.setNome("Maria Cliente");
+            clienteReg.setEmail("maria@email.com");
+            clienteReg.setTelefone("(11) 96666-6666");
             clienteRepository.save(clienteReg);
 
             System.out.println("===================================");

@@ -13,7 +13,9 @@ import {
   Alert,
   Pagination,
   Dropdown,
-  ButtonGroup
+  ButtonGroup,
+  Toast,
+  ToastContainer
 } from 'react-bootstrap';
 import { produtoService } from '../../services/produtoService';
 import type { Produto, ProdutoRequest } from '../../services/produtoService';
@@ -222,9 +224,6 @@ const GestaoProdutos: React.FC = () => {
           Novo Produto
         </Button>
       </div>
-
-      {error && <Alert variant="danger" dismissible onClose={() => setError('')}>{error}</Alert>}
-      {success && <Alert variant="success" dismissible onClose={() => setSuccess('')}>{success}</Alert>}
 
       <Card className={styles.filterCard}>
         <Card.Body>
@@ -557,6 +556,21 @@ const GestaoProdutos: React.FC = () => {
         onConfirm={confirmDelete}
         onCancel={cancelDelete}
       />
+
+      <ToastContainer position="top-end" className="p-3" style={{ zIndex: 9999 }}>
+        <Toast show={!!success} onClose={() => setSuccess('')} delay={3000} autohide bg="success">
+          <Toast.Header>
+            <strong className="me-auto">Sucesso</strong>
+          </Toast.Header>
+          <Toast.Body className="text-white">{success}</Toast.Body>
+        </Toast>
+        <Toast show={!!error} onClose={() => setError('')} delay={5000} autohide bg="danger">
+          <Toast.Header>
+            <strong className="me-auto">Erro</strong>
+          </Toast.Header>
+          <Toast.Body className="text-white">{error}</Toast.Body>
+        </Toast>
+      </ToastContainer>
     </Container>
   );
 };

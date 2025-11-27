@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Container, Row, Col, Form, Button, Card, Alert } from 'react-bootstrap';
+import { Container, Row, Col, Form, Button, Card, Toast, ToastContainer } from 'react-bootstrap';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import Layout from '../../components/layout/Layout';
@@ -134,10 +134,8 @@ const Register: React.FC = () => {
               <Card.Body className="p-5">
                 <div className="text-center mb-4">
                   <h2 className={styles.title}>Criar Conta</h2>
-                  <p className={styles.subtitle}>Cadastre-se como cliente</p>
+                  <p className={styles.subtitle}>Crie sua conta</p>
                 </div>
-
-                {error && <Alert variant="danger">{error}</Alert>}
 
                 <Form onSubmit={handleSubmit}>
                   <Row>
@@ -266,6 +264,15 @@ const Register: React.FC = () => {
           </Col>
         </Row>
         </Container>
+
+        <ToastContainer position="top-end" className="p-3" style={{ zIndex: 9999 }}>
+          <Toast show={!!error} onClose={() => setError('')} delay={5000} autohide bg="danger">
+            <Toast.Header>
+              <strong className="me-auto">Erro</strong>
+            </Toast.Header>
+            <Toast.Body className="text-white">{error}</Toast.Body>
+          </Toast>
+        </ToastContainer>
       </div>
     </Layout>
   );

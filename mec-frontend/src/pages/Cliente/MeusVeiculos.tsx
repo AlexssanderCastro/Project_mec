@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Container, Row, Col, Card, Button, Modal, Form, Alert, Badge, Toast, ToastContainer } from 'react-bootstrap';
+import { Container, Row, Col, Card, Button, Modal, Form, Badge, Toast, ToastContainer } from 'react-bootstrap';
 import { veiculoService } from '../../services/veiculoService';
 import type { Veiculo, VeiculoRequest } from '../../services/veiculoService';
 import ConfirmDialog from '../../components/ConfirmDialog/ConfirmDialog';
@@ -218,8 +218,6 @@ const MeusVeiculos: React.FC = () => {
         </Button>
       </div>
 
-      {error && <Alert variant="danger" dismissible onClose={() => setError('')}>{error}</Alert>}
-
       {loading && <div className="text-center p-4"><i className="fas fa-spinner fa-spin fa-2x"></i></div>}
 
       {!loading && (!veiculos || veiculos.length === 0) && (
@@ -309,13 +307,6 @@ const MeusVeiculos: React.FC = () => {
         </Modal.Header>
         <Form onSubmit={handleSubmit}>
           <Modal.Body>
-            {error && (
-              <Alert variant="danger" dismissible onClose={() => setError('')}>
-                <i className="fas fa-exclamation-triangle me-2"></i>
-                {error}
-              </Alert>
-            )}
-
             <Row>
               <Col md={6}>
                 <Form.Group className="mb-3">
@@ -468,6 +459,21 @@ const MeusVeiculos: React.FC = () => {
         onConfirm={confirmDelete}
         onCancel={cancelDelete}
       />
+
+      <ToastContainer position="top-end" className="p-3" style={{ zIndex: 9999 }}>
+        <Toast show={!!success} onClose={() => setSuccess('')} delay={3000} autohide bg="success">
+          <Toast.Header>
+            <strong className="me-auto">Sucesso</strong>
+          </Toast.Header>
+          <Toast.Body className="text-white">{success}</Toast.Body>
+        </Toast>
+        <Toast show={!!error} onClose={() => setError('')} delay={5000} autohide bg="danger">
+          <Toast.Header>
+            <strong className="me-auto">Erro</strong>
+          </Toast.Header>
+          <Toast.Body className="text-white">{error}</Toast.Body>
+        </Toast>
+      </ToastContainer>
     </Container>
   );
 };

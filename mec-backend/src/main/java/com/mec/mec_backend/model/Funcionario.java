@@ -29,11 +29,16 @@ public class Funcionario {
     @JoinColumn(name = "usuario_id", nullable = false, unique = true)
     private Usuario usuario;
 
+    @Column(nullable = false)
+    private String nome;
+
+    @Column(nullable = false)
+    private String email;
+
+    private String telefone;
+
     @Column(name = "salario")
     private Double salario;
-
-    @Column(name = "especialidade")
-    private String especialidade;
 
     @Column(name = "data_admissao", nullable = false)
     private LocalDateTime dataAdmissao;

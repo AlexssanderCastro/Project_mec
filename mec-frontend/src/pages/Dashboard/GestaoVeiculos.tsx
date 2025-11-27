@@ -10,20 +10,20 @@ import {
   InputGroup,
   Badge,
   Modal,
-  Alert,
   Pagination,
   Toast,
   ToastContainer
 } from 'react-bootstrap';
 import { veiculoService } from '../../services/veiculoService';
 import { clienteService } from '../../services/clienteService';
-import type { Veiculo, VeiculoRequest, Cliente } from '../../services/veiculoService';
+import type { Veiculo, VeiculoRequest } from '../../services/veiculoService';
+import type { ClienteResponse } from '../../services/clienteService';
 import ConfirmDialog from '../../components/ConfirmDialog/ConfirmDialog';
 import styles from './GestaoVeiculos.module.css';
 
 const GestaoVeiculos: React.FC = () => {
   const [veiculos, setVeiculos] = useState<Veiculo[]>([]);
-  const [clientes, setClientes] = useState<Cliente[]>([]);
+  const [clientes, setClientes] = useState<ClienteResponse[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
@@ -287,8 +287,6 @@ const GestaoVeiculos: React.FC = () => {
         </Button>
       </div>
 
-      {error && <Alert variant="danger" dismissible onClose={() => setError('')}>{error}</Alert>}
-
       <Card className={styles.filterCard}>
         <Card.Body>
           <Row className="align-items-end">
@@ -451,13 +449,6 @@ const GestaoVeiculos: React.FC = () => {
         </Modal.Header>
         <Form onSubmit={handleSubmit}>
           <Modal.Body>
-            {error && (
-              <Alert variant="danger" dismissible onClose={() => setError('')}>
-                <i className="fas fa-exclamation-triangle me-2"></i>
-                {error}
-              </Alert>
-            )}
-
             <Form.Group className="mb-3">
               <Form.Label>Cliente *</Form.Label>
               <Form.Select
@@ -633,6 +624,21 @@ const GestaoVeiculos: React.FC = () => {
         onConfirm={confirmDelete}
         onCancel={cancelDelete}
       />
+
+      <ToastContainer position="top-end" className="p-3" style={{ zIndex: 9999 }}>
+        <Toast show={!!success} onClose={() => setSuccess('')} delay={3000} autohide bg="success">
+          <Toast.Header>
+            <strong className="me-auto">Sucesso</strong>
+          </Toast.Header>
+          <Toast.Body className="text-white">{success}</Toast.Body>
+        </Toast>
+        <Toast show={!!error} onClose={() => setError('')} delay={5000} autohide bg="danger">
+          <Toast.Header>
+            <strong className="me-auto">Erro</strong>
+          </Toast.Header>
+          <Toast.Body className="text-white">{error}</Toast.Body>
+        </Toast>
+      </ToastContainer>
     </Container>
   );
 };
