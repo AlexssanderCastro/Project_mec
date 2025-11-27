@@ -56,4 +56,9 @@ public class UsuarioService {
         usuario.setPassword(passwordEncoder.encode(request.getNovaSenha()));
         usuarioRepository.save(usuario);
     }
+    
+    public Usuario buscarPorUsername(String username) {
+        return usuarioRepository.findByUsername(username)
+            .orElseThrow(() -> new RuntimeException("Usuário não encontrado"));
+    }
 }

@@ -152,13 +152,6 @@ const Login: React.FC = () => {
                     Não tem uma conta? <Link to="/register" className={styles.registerLink}>Cadastre-se</Link>
                   </p>
                 </div>
-
-                <div className={styles.testUsers}>
-                  <p className="mb-2"><strong>Usuários de teste:</strong></p>
-                  <small>Gerente: gerente / gerente123</small><br />
-                  <small>Mecânico: mecanico / mecanico123</small><br />
-                  <small>Cliente: cliente / cliente123</small>
-                </div>
               </Card.Body>
             </Card>
           </Col>

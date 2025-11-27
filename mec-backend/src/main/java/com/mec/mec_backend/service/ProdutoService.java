@@ -1,7 +1,9 @@
 package com.mec.mec_backend.service;
 
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,6 +18,17 @@ import lombok.RequiredArgsConstructor;
 public class ProdutoService {
     
     private final ProdutoRepository produtoRepository;
+    
+    public Page<Produto> listarProdutosComPaginacao(String search, int page, int size, String sortBy, String sortDir) {
+        Sort.Direction direction = sortDir.equalsIgnoreCase("ASC") ? Sort.Direction.ASC : Sort.Direction.DESC;
+        Pageable pageable = PageRequest.of(page, size, Sort.by(direction, sortBy));
+        
+        if (search != null && !search.trim().isEmpty()) {
+            return produtoRepository.searchProdutos(search.trim(), pageable);
+        } else {
+            return produtoRepository.findAll(pageable);
+        }
+    }
     
     public Page<Produto> listarProdutos(Pageable pageable) {
         return produtoRepository.findAll(pageable);

@@ -3,12 +3,17 @@ package com.mec.mec_backend.service;
 import java.util.List;
 
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.mec.mec_backend.dto.VeiculoRequest;
+import com.mec.mec_backend.dto.VeiculoResponse;
 import com.mec.mec_backend.model.Cliente;
+import com.mec.mec_backend.model.Role;
+import com.mec.mec_backend.model.Usuario;
 import com.mec.mec_backend.model.Veiculo;
 import com.mec.mec_backend.repository.ClienteRepository;
 import com.mec.mec_backend.repository.VeiculoRepository;
@@ -22,8 +27,33 @@ public class VeiculoService {
     private final VeiculoRepository veiculoRepository;
     private final ClienteRepository clienteRepository;
     
+    public List<VeiculoResponse> listarMeusVeiculos(Usuario usuario) {
+        if (usuario.getCliente() == null) {
+            throw new RuntimeException("Cliente não encontrado");
+        }
+        
+        List<Veiculo> veiculos = veiculoRepository.findByClienteIdAndAtivoTrue(usuario.getCliente().getId());
+        return veiculos.stream()
+            .map(VeiculoResponse::fromEntity)
+            .toList();
+    }
+    
     public List<Veiculo> listarVeiculosPorCliente(Long clienteId) {
         return veiculoRepository.findByClienteIdAndAtivoTrue(clienteId);
+    }
+    
+    public Page<VeiculoResponse> listarTodosVeiculosComPaginacao(String search, int page, int size, String sortBy, String sortDir) {
+        Sort.Direction direction = sortDir.equalsIgnoreCase("ASC") ? Sort.Direction.ASC : Sort.Direction.DESC;
+        Pageable pageable = PageRequest.of(page, size, Sort.by(direction, sortBy));
+        
+        Page<Veiculo> veiculos;
+        if (search != null && !search.trim().isEmpty()) {
+            veiculos = veiculoRepository.searchVeiculos(search, pageable);
+        } else {
+            veiculos = veiculoRepository.findByAtivoTrue(pageable);
+        }
+        
+        return veiculos.map(VeiculoResponse::fromEntity);
     }
     
     public Page<Veiculo> listarTodosVeiculos(Pageable pageable) {
@@ -34,13 +64,21 @@ public class VeiculoService {
         return veiculoRepository.searchVeiculos(search, pageable);
     }
     
+    public VeiculoResponse buscarVeiculoPorId(Long id) {
+        Veiculo veiculo = veiculoRepository.findById(id)
+            .orElseThrow(() -> new RuntimeException("Veículo não encontrado"));
+        return VeiculoResponse.fromEntity(veiculo);
+    }
+    
     public Veiculo buscarPorId(Long id) {
         return veiculoRepository.findById(id)
             .orElseThrow(() -> new RuntimeException("Veículo não encontrado"));
     }
     
     @Transactional
-    public Veiculo cadastrarVeiculo(VeiculoRequest request) {
+    public VeiculoResponse cadastrarVeiculo(VeiculoRequest request, Usuario usuario) {
+        validarEDefinirClienteId(request, usuario);
+        
         if (veiculoRepository.existsByPlacaAndAtivoTrue(request.getPlaca())) {
             throw new RuntimeException("Já existe um veículo cadastrado com esta placa");
         }
@@ -59,11 +97,14 @@ public class VeiculoService {
         veiculo.setObservacoes(request.getObservacoes());
         veiculo.setAtivo(true);
         
-        return veiculoRepository.save(veiculo);
+        Veiculo savedVeiculo = veiculoRepository.save(veiculo);
+        return VeiculoResponse.fromEntity(savedVeiculo);
     }
     
     @Transactional
-    public Veiculo atualizarVeiculo(Long id, VeiculoRequest request) {
+    public VeiculoResponse atualizarVeiculo(Long id, VeiculoRequest request, Usuario usuario) {
+        validarEDefinirClienteId(request, usuario);
+        
         Veiculo veiculo = buscarPorId(id);
         
         if (!veiculo.getPlaca().equalsIgnoreCase(request.getPlaca()) && 
@@ -85,7 +126,8 @@ public class VeiculoService {
         veiculo.setAnoModelo(request.getAnoModelo());
         veiculo.setObservacoes(request.getObservacoes());
         
-        return veiculoRepository.save(veiculo);
+        Veiculo savedVeiculo = veiculoRepository.save(veiculo);
+        return VeiculoResponse.fromEntity(savedVeiculo);
     }
     
     @Transactional
@@ -93,5 +135,18 @@ public class VeiculoService {
         Veiculo veiculo = buscarPorId(id);
         veiculo.setAtivo(false);
         veiculoRepository.save(veiculo);
+    }
+    
+    private void validarEDefinirClienteId(VeiculoRequest request, Usuario usuario) {
+        if (usuario.getRole() == Role.CLIENTE) {
+            if (usuario.getCliente() == null) {
+                throw new RuntimeException("Cliente não encontrado");
+            }
+            request.setClienteId(usuario.getCliente().getId());
+        } else if (usuario.getRole() == Role.GERENTE) {
+            if (request.getClienteId() == null) {
+                throw new RuntimeException("Cliente deve ser informado");
+            }
+        }
     }
 }
