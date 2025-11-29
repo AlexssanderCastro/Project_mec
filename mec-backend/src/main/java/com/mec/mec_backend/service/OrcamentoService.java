@@ -48,7 +48,7 @@ public class OrcamentoService {
     @SuppressWarnings("UnnecessaryBoxing")
     @PreAuthorize("hasRole('GERENTE')")
         public OrcamentoResponse updateOrcamento(Long orcamentoId, List<ItemOrcamentoRequest> itemsPayload,
-            BigDecimal maoDeObra, BigDecimal desconto, BigDecimal impostos, String diagnostico) {
+            BigDecimal maoDeObra, BigDecimal impostos, String diagnostico) {
         Orcamento orc = orcamentoRepository.findById(orcamentoId)
                 .orElseThrow(() -> new RuntimeException("Orçamento não encontrado"));
 
@@ -116,7 +116,6 @@ public class OrcamentoService {
 
         
         if (maoDeObra != null) orc.setMaoDeObra(maoDeObra);
-        if (desconto != null) orc.setDesconto(desconto);
         if (impostos != null) orc.setImpostos(impostos);
         if (diagnostico != null) orc.setDiagnostico(diagnostico);
 
@@ -222,17 +221,17 @@ public class OrcamentoService {
     @Transactional
     @PreAuthorize("hasRole('GERENTE')")
     public OrcamentoResponse submitOrcamento(Long orcamentoId) {
-        return submitOrcamento(orcamentoId, null, null, null, null, null);
+        return submitOrcamento(orcamentoId, null, null, null, null);
     }
 
-    @Transactional
-    @PreAuthorize("hasRole('GERENTE')")
-    public OrcamentoResponse submitOrcamento(Long orcamentoId, List<ItemOrcamentoRequest> itemsPayload,
-            BigDecimal maoDeObra, BigDecimal desconto, BigDecimal impostos, String diagnostico) {
+        @Transactional
+        @PreAuthorize("hasRole('GERENTE')")
+        public OrcamentoResponse submitOrcamento(Long orcamentoId, List<ItemOrcamentoRequest> itemsPayload,
+            BigDecimal maoDeObra, BigDecimal impostos, String diagnostico) {
         // if items payload provided, use updateOrcamento to synchronize items and fields
         if (itemsPayload != null) {
-            updateOrcamento(orcamentoId, itemsPayload, maoDeObra, desconto, impostos, diagnostico);
-        } else if (maoDeObra != null || desconto != null || impostos != null || diagnostico != null) {
+            updateOrcamento(orcamentoId, itemsPayload, maoDeObra, impostos, diagnostico);
+        } else if (maoDeObra != null || impostos != null || diagnostico != null) {
             // only scalar fields provided: update them directly
             Orcamento tmp = orcamentoRepository.findById(orcamentoId)
                     .orElseThrow(() -> new RuntimeException("Orçamento não encontrado"));
@@ -241,7 +240,6 @@ public class OrcamentoService {
                 throw new RuntimeException("Não é possível editar orçamento após submissão");
             }
             if (maoDeObra != null) tmp.setMaoDeObra(maoDeObra);
-            if (desconto != null) tmp.setDesconto(desconto);
             if (impostos != null) tmp.setImpostos(impostos);
             if (diagnostico != null) tmp.setDiagnostico(diagnostico);
             tmp.recalcularTotais();

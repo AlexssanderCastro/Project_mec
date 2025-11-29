@@ -116,7 +116,8 @@ const Register: React.FC = () => {
         email: formData.email,
         telefone: formData.telefone,
       });
-      navigate('/dashboard');
+      // After successful registration, redirect to login instead of creating a session
+      navigate('/login');
     } catch (err: any) {
       setError(err.response?.data?.message || 'Erro ao criar conta. Tente novamente.');
     } finally {

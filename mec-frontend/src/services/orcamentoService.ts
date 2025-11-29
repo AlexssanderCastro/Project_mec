@@ -22,7 +22,6 @@ export interface OrcamentoResponse {
   clienteId?: number;
   veiculoId?: number;
   maoDeObra?: number | null;
-  desconto?: number | null;
   impostos?: number | null;
   diagnostico?: string | null;
   valorTotal?: number | null;
@@ -37,7 +36,7 @@ export const orcamentoService = {
     return response.data;
   },
 
-  updateOrcamento: async (id: number, payload: { itens: ItemOrcamentoRequest[]; maoDeObra?: number | null; desconto?: number | null; impostos?: number | null; diagnostico?: string | null }) => {
+  updateOrcamento: async (id: number, payload: { itens: ItemOrcamentoRequest[]; maoDeObra?: number | null; impostos?: number | null; diagnostico?: string | null }) => {
     const response = await api.put(`/orcamentos/${id}`, payload);
     return response.data;
   },
@@ -57,7 +56,7 @@ export const orcamentoService = {
     return response.data;
   },
 
-  submitOrcamento: async (id: number, payload?: { itens?: ItemOrcamentoRequest[]; maoDeObra?: number | null; desconto?: number | null; impostos?: number | null; diagnostico?: string | null }) => {
+  submitOrcamento: async (id: number, payload?: { itens?: ItemOrcamentoRequest[]; maoDeObra?: number | null; impostos?: number | null; diagnostico?: string | null }) => {
     const response = await api.post(`/orcamentos/${id}/submit`, payload || null);
     return response.data;
   }

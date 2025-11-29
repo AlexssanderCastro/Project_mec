@@ -55,10 +55,6 @@ public class Orcamento {
 
     @Column(name = "mao_de_obra", precision = 12, scale = 2)
     private BigDecimal maoDeObra = BigDecimal.ZERO;
-
-    @Column(name = "desconto", precision = 12, scale = 2)
-    private BigDecimal desconto = BigDecimal.ZERO;
-
     @Column(name = "impostos", precision = 12, scale = 2)
     private BigDecimal impostos = BigDecimal.ZERO;
 
@@ -112,10 +108,9 @@ public class Orcamento {
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         BigDecimal md = maoDeObra != null ? maoDeObra : BigDecimal.ZERO;
-        BigDecimal desc = desconto != null ? desconto : BigDecimal.ZERO;
         BigDecimal imp = impostos != null ? impostos : BigDecimal.ZERO;
 
-        this.valorTotal = somaItens.add(md).add(imp).subtract(desc);
+        this.valorTotal = somaItens.add(md).add(imp);
         if (this.valorTotal.compareTo(BigDecimal.ZERO) < 0) {
             this.valorTotal = BigDecimal.ZERO;
         }

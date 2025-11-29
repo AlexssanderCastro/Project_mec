@@ -287,8 +287,6 @@ const OrdemDetail: React.FC = () => {
       const payload = {
         itens: orcamento.itens || [],
         maoDeObra: maoDeObra ?? null,
-        desconto: orcamento.desconto ?? null,
-        impostos: orcamento.impostos ?? null,
         diagnostico: diagnostico ?? null,
       };
       await orcamentoService.updateOrcamento(orcamento.id, payload);
@@ -340,8 +338,6 @@ const OrdemDetail: React.FC = () => {
       const payload: any = {
         itens: orcamentoItems.length ? orcamentoItems.map(it => ({ id: it.id, produtoId: it.produtoId ?? null, descricao: it.descricao ?? null, valorUnitario: it.valorUnitario != null ? Number(it.valorUnitario) : (it.valor != null ? Number(it.valor) : null), quantidade: it.quantidade != null ? Number(it.quantidade) : null })) : undefined,
         maoDeObra: maoDeObra ?? orcamento.maoDeObra ?? undefined,
-        desconto: orcamento.desconto ?? undefined,
-        impostos: orcamento.impostos ?? undefined,
         diagnostico: diagnostico ?? orcamento.diagnostico ?? undefined
       };
       await orcamentoService.submitOrcamento(orcamento.id, payload);
@@ -706,10 +702,17 @@ const OrdemDetail: React.FC = () => {
                         </>
                       )}
 
+                      <div className={styles.separator} style={{ marginTop: 12, marginBottom: 8 }}>
+                        <hr />
+                        <div className={styles.separatorTitle}><small>Totais</small></div>
+                      </div>
+
                       <Form.Group className="mb-3" controlId="maoDeObra">
                         <Form.Label>Mão de obra</Form.Label>
                         <Form.Control type="number" value={maoDeObra ?? ''} onChange={e => setMaoDeObra(e.target.value ? Number(e.target.value) : null)} placeholder="Valor da mão de obra" disabled={!orcamentoEditable} />
                       </Form.Group>
+
+                      {/* Desconto removido conforme solicitado (campo gerenciado apenas no backend quando aplicável) */}
 
                       <Form.Group className="mb-3" controlId="diagnostico">
                         <Form.Label>Diagnóstico</Form.Label>

@@ -38,6 +38,11 @@ export const ordemService = {
     return response.data;
   },
 
+  listarMinhas: async (): Promise<OrdemServicoResponse[]> => {
+    const response = await api.get('/ordens/minhas');
+    return response.data;
+  },
+
   listar: async (params?: { page?: number; size?: number; sort?: string; dir?: 'ASC' | 'DESC'; q?: string; status?: string[] }) => {
     const response = await api.get('/ordens', { params });
     return response.data;

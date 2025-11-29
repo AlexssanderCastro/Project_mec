@@ -17,3 +17,14 @@
 	.headerTop { flex-direction:column; align-items:flex-start; }
 	.title { font-size:1.25rem; }
 }
+
+.separator {
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+}
+.separatorTitle {
+	margin-top: -0.75rem;
+	text-align: right;
+	color: #6c757d;
+}

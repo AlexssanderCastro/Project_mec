@@ -19,7 +19,6 @@ public class OrcamentoResponse {
     private Long clienteId;
     private Long veiculoId;
     private BigDecimal maoDeObra;
-    private BigDecimal desconto;
     private BigDecimal impostos;
     private BigDecimal valorTotal;
     private String diagnostico;
@@ -36,7 +35,6 @@ public class OrcamentoResponse {
         if (o.getCliente() != null) r.setClienteId(o.getCliente().getId());
         if (o.getVeiculo() != null) r.setVeiculoId(o.getVeiculo().getId());
         r.setMaoDeObra(o.getMaoDeObra());
-        r.setDesconto(o.getDesconto());
         r.setImpostos(o.getImpostos());
         r.setValorTotal(o.getValorTotal());
         r.setDiagnostico(o.getDiagnostico());

@@ -32,7 +32,7 @@ public class OrcamentoController {
     private final OrcamentoService orcamentoService;
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasRole('GERENTE')")
+    @PreAuthorize("hasRole('GERENTE') or @permissionService.isOrcamentoOwner(#id)")
     public ResponseEntity<OrcamentoResponse> getById(@PathVariable Long id) {
         return ResponseEntity.ok(orcamentoService.buscarPorId(id));
     }
@@ -47,7 +47,7 @@ public class OrcamentoController {
     @PreAuthorize("hasRole('GERENTE')")
     public ResponseEntity<OrcamentoResponse> updateOrcamento(@PathVariable Long id,
             @Valid @RequestBody OrcamentoUpdateRequest payload) {
-        return ResponseEntity.ok(orcamentoService.updateOrcamento(id, payload.getItens(), payload.getMaoDeObra(), payload.getDesconto(), payload.getImpostos(), payload.getDiagnostico()));
+        return ResponseEntity.ok(orcamentoService.updateOrcamento(id, payload.getItens(), payload.getMaoDeObra(), payload.getImpostos(), payload.getDiagnostico()));
     }
 
     @PostMapping("/{id}/items")
@@ -74,7 +74,7 @@ public class OrcamentoController {
         if (payload == null) {
             return ResponseEntity.ok(orcamentoService.submitOrcamento(id));
         }
-        return ResponseEntity.ok(orcamentoService.submitOrcamento(id, payload.getItens(), payload.getMaoDeObra(), payload.getDesconto(), payload.getImpostos(), payload.getDiagnostico()));
+        return ResponseEntity.ok(orcamentoService.submitOrcamento(id, payload.getItens(), payload.getMaoDeObra(), payload.getImpostos(), payload.getDiagnostico()));
     }
 
     @Data
@@ -83,7 +83,6 @@ public class OrcamentoController {
     public static class OrcamentoUpdateRequest {
         private List<ItemOrcamentoRequest> itens;
         private BigDecimal maoDeObra;
-        private BigDecimal desconto;
         private BigDecimal impostos;
         private String diagnostico;
     }
