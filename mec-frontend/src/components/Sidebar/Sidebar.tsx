@@ -49,9 +49,9 @@ const Sidebar: React.FC = () => {
               <i className="fas fa-users-cog"></i>
               <span>Clientes</span>
             </NavLink>
-            <NavLink to="/relatorios" className={({ isActive }) => isActive ? `${styles.menuItem} ${styles.active}` : styles.menuItem}>
-              <i className="fas fa-chart-bar"></i>
-              <span>Relatórios</span>
+            <NavLink to="/agendamentos" className={({ isActive }) => isActive ? `${styles.menuItem} ${styles.active}` : styles.menuItem}>
+              <i className="fas fa-calendar-alt"></i>
+              <span>Agendamentos</span>
             </NavLink>
           </>
         )}

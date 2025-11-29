@@ -16,10 +16,10 @@ public interface ProdutoRepository extends JpaRepository<Produto, Long> {
     
     Optional<Produto> findByCodigo(String codigo);
     
-    @Query("SELECT p FROM Produto p WHERE " +
-           "LOWER(p.nome) LIKE LOWER(CONCAT('%', :search, '%')) OR " +
-           "LOWER(p.codigo) LIKE LOWER(CONCAT('%', :search, '%')) OR " +
-           "LOWER(p.descricao) LIKE LOWER(CONCAT('%', :search, '%'))")
+        @Query("SELECT p FROM Produto p WHERE p.ativo = true AND (" +
+            "LOWER(p.nome) LIKE LOWER(CONCAT('%', :search, '%')) OR " +
+            "LOWER(p.codigo) LIKE LOWER(CONCAT('%', :search, '%')) OR " +
+            "LOWER(p.descricao) LIKE LOWER(CONCAT('%', :search, '%')))")
     Page<Produto> searchProdutos(@Param("search") String search, Pageable pageable);
     
     Page<Produto> findByAtivoTrue(Pageable pageable);

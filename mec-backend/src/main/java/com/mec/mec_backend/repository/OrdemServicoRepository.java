@@ -13,5 +13,6 @@ public interface OrdemServicoRepository extends JpaRepository<OrdemServico, Long
     OrdemServico findByNumeroOrdem(String numero);
     List<OrdemServico> findByCliente_Id(Long clienteId);
     List<OrdemServico> findByStatus(OrdemStatus status);
+    boolean existsByVeiculo_Id(Long veiculoId);
 }
 

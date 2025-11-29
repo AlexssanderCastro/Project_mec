@@ -6,8 +6,10 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.mec.mec_backend.dto.VeiculoRequest;
 import com.mec.mec_backend.dto.VeiculoResponse;
@@ -26,6 +28,7 @@ public class VeiculoService {
     
     private final VeiculoRepository veiculoRepository;
     private final ClienteRepository clienteRepository;
+    private final com.mec.mec_backend.repository.OrdemServicoRepository ordemServicoRepository;
     
     public List<VeiculoResponse> listarMeusVeiculos(Usuario usuario) {
         if (usuario.getCliente() == null) {
@@ -133,8 +136,12 @@ public class VeiculoService {
     @Transactional
     public void excluirVeiculo(Long id) {
         Veiculo veiculo = buscarPorId(id);
-        veiculo.setAtivo(false);
-        veiculoRepository.save(veiculo);
+        // check if vehicle is associated with any ordem de serviço
+        if (ordemServicoRepository.existsByVeiculo_Id(id)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Não é possível excluir o veículo: associado a ordens de serviço");
+        }
+        // perform hard delete
+        veiculoRepository.delete(veiculo);
     }
     
     private void validarEDefinirClienteId(VeiculoRequest request, Usuario usuario) {

@@ -1,0 +1,19 @@
+.ordemDetailPage { padding: 24px; font-size: 1rem; }
+.header { display:flex; flex-direction:column; align-items:stretch; gap:12px; margin-bottom:20px; }
+.headerTop { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.title { margin:0; font-size:1.2rem; font-weight:700; text-align:left; }
+.orderNumber { color:#6c757d; font-size:0.95rem; }
+
+.mainTitle { margin:0; font-size:1.6rem; font-weight:700; text-align:center; width:100%; }
+
+.headerBlock { background: #fff; padding: 8px; border: 1px solid #e9ecef; border-radius: 6px; box-shadow: 0 1px 0 rgba(0,0,0,0.02); }
+.row { display:flex; justify-content:space-between; align-items:center; padding:10px 12px; border-bottom: 1px solid #e9ecef; }
+.row:last-child { border-bottom: none; }
+.label { font-size:0.85rem; color:#6c757d; }
+.value { font-size:1rem; font-weight:600; }
+.statusBadge { font-size:0.95rem; padding: 0.35rem 0.6rem; border-radius: 0.4rem; display:inline-block; }
+
+@media (max-width: 768px) {
+	.headerTop { flex-direction:column; align-items:flex-start; }
+	.title { font-size:1.25rem; }
+}

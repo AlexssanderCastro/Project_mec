@@ -1,6 +1,7 @@
 package com.mec.mec_backend.model;
 
 public enum OrdemStatus {
+    CRIADA,
     EM_ANALISE,
     AGUARDANDO_CONFIRMACAO,
     APROVADA,

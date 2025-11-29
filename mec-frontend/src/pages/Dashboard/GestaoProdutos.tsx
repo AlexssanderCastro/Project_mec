@@ -21,6 +21,7 @@ import { produtoService } from '../../services/produtoService';
 import type { Produto, ProdutoRequest } from '../../services/produtoService';
 import ConfirmDialog from '../../components/ConfirmDialog/ConfirmDialog';
 import styles from './GestaoProdutos.module.css';
+import PaginationNumeric from '../../components/PaginationNumeric/PaginationNumeric';
 
 const GestaoProdutos: React.FC = () => {
   const [produtos, setProdutos] = useState<Produto[]>([]);
@@ -184,7 +185,37 @@ const GestaoProdutos: React.FC = () => {
       setSuccess('Produto excluído com sucesso!');
       carregarProdutos();
     } catch (err: any) {
-      setError(err.response?.data?.message || 'Erro ao excluir produto');
+      const sanitizeBackendString = (s: string) => {
+        if (!s) return s;
+        // if contains quoted message, return inside quotes
+        const quoteMatch = s.match(/"([^"]+)"/);
+        if (quoteMatch && quoteMatch[1]) return quoteMatch[1].trim();
+        // otherwise remove leading status e.g. '409 CONFLICT '
+        const afterStatus = s.replace(/^\s*\d+\s+\w+\s*/,'').trim();
+        return afterStatus || s;
+      };
+
+      const getErrorText = (e: any) => {
+        try {
+          const resp = e?.response?.data;
+          if (!resp) return e?.message || 'Erro ao excluir produto';
+          if (typeof resp === 'string') return sanitizeBackendString(resp);
+          // prefer explicit message
+          if (resp.message && String(resp.message).trim().length > 0) return sanitizeBackendString(String(resp.message));
+          if (resp.detail && String(resp.detail).trim().length > 0) return sanitizeBackendString(String(resp.detail));
+          if (resp.error && String(resp.error).toLowerCase() !== 'conflict') return sanitizeBackendString(String(resp.error));
+          const skip = new Set(['status','timestamp','path','error']);
+          for (const k of Object.keys(resp)) {
+            if (skip.has(k)) continue;
+            const v = resp[k];
+            if (typeof v === 'string' && v.trim().length > 0) return sanitizeBackendString(v);
+          }
+          return 'Erro ao excluir produto';
+        } catch (_ex) {
+          return e?.message || 'Erro ao excluir produto';
+        }
+      };
+      setError(getErrorText(err));
     } finally {
       setLoading(false);
       setProdutoToDelete(null);
@@ -370,24 +401,9 @@ const GestaoProdutos: React.FC = () => {
           )}
 
           {totalPages > 1 && (
-            <div className="d-flex justify-content-center mt-4">
-              <Pagination>
-                <Pagination.First onClick={() => setPage(0)} disabled={page === 0} />
-                <Pagination.Prev onClick={() => setPage(page - 1)} disabled={page === 0} />
-                
-                {[...Array(totalPages)].map((_, index) => (
-                  <Pagination.Item
-                    key={index}
-                    active={index === page}
-                    onClick={() => setPage(index)}
-                  >
-                    {index + 1}
-                  </Pagination.Item>
-                ))}
-                
-                <Pagination.Next onClick={() => setPage(page + 1)} disabled={page === totalPages - 1} />
-                <Pagination.Last onClick={() => setPage(totalPages - 1)} disabled={page === totalPages - 1} />
-              </Pagination>
+            <div className="d-flex justify-content-between align-items-center mt-4">
+              <div>Pagina {page + 1} de {totalPages}</div>
+              <PaginationNumeric totalPages={totalPages} currentPage={page} onPageChange={(p) => setPage(p)} windowSize={2} />
             </div>
           )}
         </Card.Body>

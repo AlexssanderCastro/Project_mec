@@ -68,6 +68,9 @@ public class Orcamento {
     @Column(name = "validade")
     private LocalDateTime validade;
 
+    @Column(name = "diagnostico", columnDefinition = "TEXT")
+    private String diagnostico;
+
     @Column(name = "submitted_at")
     private LocalDateTime submittedAt;
 

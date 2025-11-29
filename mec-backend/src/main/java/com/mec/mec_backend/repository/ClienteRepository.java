@@ -12,4 +12,5 @@ import com.mec.mec_backend.model.Usuario;
 public interface ClienteRepository extends JpaRepository<Cliente, Long> {
     Optional<Cliente> findByUsuario(Usuario usuario);
     Optional<Cliente> findByUsuarioId(Long usuarioId);
+    java.util.List<Cliente> findByNomeContainingIgnoreCaseOrEmailContainingIgnoreCase(String nome, String email);
 }

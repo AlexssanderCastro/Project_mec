@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.mec.mec_backend.dto.ClienteResponse;
@@ -30,7 +31,10 @@ public class ClienteController {
     
     @GetMapping
     @PreAuthorize("hasRole('GERENTE')")
-    public ResponseEntity<List<ClienteResponse>> listarClientes() {
+    public ResponseEntity<List<ClienteResponse>> listarClientes(@RequestParam(required = false) String q) {
+        if (q != null && !q.isBlank()) {
+            return ResponseEntity.ok(clienteService.listarClientes(q));
+        }
         return ResponseEntity.ok(clienteService.listarClientes());
     }
 

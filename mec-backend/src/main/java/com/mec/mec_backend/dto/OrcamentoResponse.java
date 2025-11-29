@@ -22,6 +22,8 @@ public class OrcamentoResponse {
     private BigDecimal desconto;
     private BigDecimal impostos;
     private BigDecimal valorTotal;
+    private String diagnostico;
+    private String status;
     private List<ItemOrcamentoResponse> itens;
     private LocalDateTime submittedAt;
     private LocalDateTime approvedAt;
@@ -37,6 +39,15 @@ public class OrcamentoResponse {
         r.setDesconto(o.getDesconto());
         r.setImpostos(o.getImpostos());
         r.setValorTotal(o.getValorTotal());
+        r.setDiagnostico(o.getDiagnostico());
+        // derive a simple status for the orçamento based on submittedAt / approvedAt
+        if (o.getApprovedAt() != null) {
+            r.setStatus("APROVADO");
+        } else if (o.getSubmittedAt() != null) {
+            r.setStatus("SUBMETIDO_PARA_CONFIRMACAO");
+        } else {
+            r.setStatus("CRIADO");
+        }
         if (o.getItens() != null) {
             r.setItens(o.getItens().stream().map(ItemOrcamentoResponse::fromEntity).collect(Collectors.toList()));
         }

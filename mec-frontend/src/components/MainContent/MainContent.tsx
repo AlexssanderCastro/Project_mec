@@ -11,15 +11,15 @@ const MainContent: React.FC = () => {
           <h2>Seu carro em boas mãos</h2>
           <p>Oferecemos serviços mecânicos de qualidade com profissionais especializados e equipamentos de última geração. Cuidamos do seu veículo como se fosse nosso.</p>
           <Button href="#" className={styles.btnAgendar}><i className="fas fa-calendar-check"></i> Agendar Serviço</Button>
-          <Button href="#" className={styles.btnAgendar} style={{ backgroundColor: 'var(--secondary-color)', border: '2px solid var(--primary-color)' }}><i className="fas fa-phone"></i> Fale Conosco</Button>
+          <Button href="#contact" className={styles.btnAgendar} style={{ backgroundColor: 'var(--secondary-color)', border: '2px solid var(--primary-color)' }}><i className="fas fa-phone"></i> Fale Conosco</Button>
         </Container>
       </section>
 
       <section id="services" className={`${styles.section} ${styles.services}`}>
         <Container>
           <h2 className={styles.sectionTitle}>Nossos Serviços</h2>
-          <Row className="g-4 justify-content-center">
-            <Col xs={12} sm={6} md={4} lg={3}>
+          <Row className="g-4 justify-content-center align-items-stretch">
+            <Col xs={12} sm={6} md={4} lg={3} className="d-flex">
               <Card className={styles.serviceCard}>
                 <div className={styles.serviceIcon}><i className="fas fa-oil-can"></i></div>
                 <Card.Body>
@@ -28,7 +28,7 @@ const MainContent: React.FC = () => {
                 </Card.Body>
               </Card>
             </Col>
-            <Col xs={12} sm={6} md={4} lg={3}>
+            <Col xs={12} sm={6} md={4} lg={3} className="d-flex">
               <Card className={styles.serviceCard}>
                 <div className={styles.serviceIcon}><i className="fas fa-car-alt"></i></div>
                 <Card.Body>
@@ -37,7 +37,7 @@ const MainContent: React.FC = () => {
                 </Card.Body>
               </Card>
             </Col>
-            <Col xs={12} sm={6} md={4} lg={3}>
+            <Col xs={12} sm={6} md={4} lg={3} className="d-flex">
               <Card className={styles.serviceCard}>
                 <div className={styles.serviceIcon}><i className="fas fa-car-crash"></i></div>
                 <Card.Body>
@@ -46,7 +46,7 @@ const MainContent: React.FC = () => {
                 </Card.Body>
               </Card>
             </Col>
-            <Col xs={12} sm={6} md={4} lg={3}>
+            <Col xs={12} sm={6} md={4} lg={3} className="d-flex">
               <Card className={styles.serviceCard}>
                 <div className={styles.serviceIcon}><i className="fas fa-cogs"></i></div>
                 <Card.Body>
@@ -55,7 +55,7 @@ const MainContent: React.FC = () => {
                 </Card.Body>
               </Card>
             </Col>
-            <Col xs={12} sm={6} md={4} lg={3}>
+            <Col xs={12} sm={6} md={4} lg={3} className="d-flex">
               <Card className={styles.serviceCard}>
                 <div className={styles.serviceIcon}><i className="fas fa-microchip"></i></div>
                 <Card.Body>
@@ -64,7 +64,7 @@ const MainContent: React.FC = () => {
                 </Card.Body>
               </Card>
             </Col>
-            <Col xs={12} sm={6} md={4} lg={3}>
+            <Col xs={12} sm={6} md={4} lg={3} className="d-flex">
               <Card className={styles.serviceCard}>
                 <div className={styles.serviceIcon}><i className="fas fa-car-on"></i></div>
                 <Card.Body>
@@ -73,7 +73,7 @@ const MainContent: React.FC = () => {
                 </Card.Body>
               </Card>
             </Col>
-            <Col xs={12} sm={6} md={4} lg={3}>
+            <Col xs={12} sm={6} md={4} lg={3} className="d-flex">
               <Card className={styles.serviceCard}>
                 <div className={styles.serviceIcon}><i className="fas fa-gears"></i></div>
                 <Card.Body>
@@ -94,7 +94,6 @@ const MainContent: React.FC = () => {
                 <h2 className="h1">Por que escolher a MasterCar?</h2>
                 <p className="lead">Há 2 anos no mercado, a MasterCar se dedica a oferecer serviços mecânicos de qualidade, com confiança e transparência.</p>
                 <p>Contamos com um técnico com mais de 16 anos de experiência no setor automotivo, garantindo diagnósticos precisos e soluções eficientes para o seu veículo.Trabalhamos apenas com peças e produtos de alta qualidade, priorizando a segurança e a satisfação de cada cliente.</p>
-                <Button href="#" className={styles.btnAgendar} style={{ margin: '1rem 0 0' }}><i className="fas fa-info-circle"></i> Saiba Mais</Button>
               </div>
             </Col>
             <Col lg={6}>

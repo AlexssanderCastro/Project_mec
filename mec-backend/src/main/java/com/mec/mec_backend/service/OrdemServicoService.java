@@ -29,6 +29,7 @@ public class OrdemServicoService {
     private final ClienteRepository clienteRepository;
     private final VeiculoRepository veiculoRepository;
     private final com.mec.mec_backend.repository.OrcamentoRepository orcamentoRepository;
+    private final com.mec.mec_backend.repository.OrdemHistoricoRepository ordemHistoricoRepository;
 
     public OrdemServicoResponse buscarPorId(Long id) {
         OrdemServico ordem = ordemServicoRepository.findById(id)
@@ -121,6 +122,34 @@ public class OrdemServicoService {
                 .toList();
     }
 
+    public List<OrdemServicoResponse> listarTodos() {
+        return ordemServicoRepository.findAll()
+                .stream()
+                .map(OrdemServicoResponse::fromEntity)
+                .toList();
+    }
+
+    public java.util.List<com.mec.mec_backend.model.OrdemHistorico> listarHistorico(Long ordemId) {
+        return ordemHistoricoRepository.findByOrdemServico_IdOrderByCreatedAtAsc(ordemId);
+    }
+
+    @PreAuthorize("hasRole('GERENTE') or @permissionService.isOrdemOwner(#ordemId)")
+    @Transactional
+    public com.mec.mec_backend.model.OrdemHistorico adicionarHistorico(Long ordemId, String acao, String detalhes) {
+        OrdemServico ordem = ordemServicoRepository.findById(ordemId)
+                .orElseThrow(() -> new RuntimeException("Ordem de serviço não encontrada"));
+
+        com.mec.mec_backend.model.OrdemHistorico h = new com.mec.mec_backend.model.OrdemHistorico();
+        h.setOrdemServico(ordem);
+        h.setAcao(acao);
+        h.setDetalhes(detalhes);
+        h.setUsuario(getCurrentUser());
+        h.setCreatedAt(java.time.LocalDateTime.now());
+
+        com.mec.mec_backend.model.OrdemHistorico saved = ordemHistoricoRepository.save(h);
+        return saved;
+    }
+
     @PreAuthorize("hasRole('GERENTE')")
     @Transactional
     public OrdemServicoResponse criarOrdem(Long clienteId, Long veiculoId, OrdemServicoRequest payload) {
@@ -149,13 +178,31 @@ public class OrdemServicoService {
         
         ordem.setOrcamento(savedOrcamento);
         
-        ordem.setStatus(OrdemStatus.EM_ANALISE);
+        // create as CRIADA (draft). It can be edited while in CRIADA.
+        ordem.setStatus(OrdemStatus.CRIADA);
 
         
         ordem.setCreatedBy(getCurrentUser());
         OrdemServico saved = ordemServicoRepository.save(ordem);
         
         savedOrcamento.setOrdemServico(saved);
+        orcamentoRepository.save(savedOrcamento);
+
+        // generate a formatted order number based on the ID if not provided
+        if (saved.getNumeroOrdem() == null || saved.getNumeroOrdem().isBlank()) {
+            String generated = String.format("%09d", saved.getId());
+            saved.setNumeroOrdem(generated);
+            ordemServicoRepository.save(saved);
+        }
+
+        // add history entry for creation
+        com.mec.mec_backend.model.OrdemHistorico h = new com.mec.mec_backend.model.OrdemHistorico();
+        h.setOrdemServico(saved);
+        h.setAcao("CRIADA");
+        h.setDetalhes("Ordem criada pelo usuário");
+        h.setUsuario(getCurrentUser());
+        h.setCreatedAt(java.time.LocalDateTime.now());
+        ordemHistoricoRepository.save(h);
         return OrdemServicoResponse.fromEntity(saved);
     }
 
@@ -166,8 +213,8 @@ public class OrdemServicoService {
                 .orElseThrow(() -> new RuntimeException("Ordem de serviço não encontrada"));
 
         
-        if (ordem.getStatus() != OrdemStatus.EM_ANALISE) {
-            throw new RuntimeException("Só é possível editar ordens com status EM_ANALISE");
+        if (ordem.getStatus() != OrdemStatus.EM_ANALISE && ordem.getStatus() != OrdemStatus.CRIADA) {
+            throw new RuntimeException("Só é possível editar ordens com status CRIADA ou EM_ANALISE");
         }
 
         if (payload.getNumeroOrdem() != null) {
@@ -206,6 +253,56 @@ public class OrdemServicoService {
                 .orElseThrow(() -> new RuntimeException("Ordem de serviço não encontrada"));
         
         ordemServicoRepository.delete(ordem);
+    }
+
+    @PreAuthorize("hasRole('GERENTE')")
+    @Transactional
+    public OrdemServicoResponse criarOrcamentoParaOrdem(Long ordemId) {
+        OrdemServico ordem = ordemServicoRepository.findById(ordemId)
+                .orElseThrow(() -> new RuntimeException("Ordem de serviço não encontrada"));
+
+        if (ordem.getOrcamento() != null) {
+            return OrdemServicoResponse.fromEntity(ordem);
+        }
+
+        com.mec.mec_backend.model.Orcamento orcamento = new com.mec.mec_backend.model.Orcamento();
+        orcamento.setCliente(ordem.getCliente());
+        orcamento.setVeiculo(ordem.getVeiculo());
+        com.mec.mec_backend.model.Orcamento savedOrc = orcamentoRepository.save(orcamento);
+
+        ordem.setOrcamento(savedOrc);
+        OrdemServico saved = ordemServicoRepository.save(ordem);
+
+        savedOrc.setOrdemServico(saved);
+        orcamentoRepository.save(savedOrc);
+
+        return OrdemServicoResponse.fromEntity(saved);
+    }
+
+    @PreAuthorize("hasRole('GERENTE')")
+    @Transactional
+    public OrdemServicoResponse submeterOrdem(Long ordemId) {
+        OrdemServico ordem = ordemServicoRepository.findById(ordemId)
+                .orElseThrow(() -> new RuntimeException("Ordem de serviço não encontrada"));
+
+        if (ordem.getStatus() != OrdemStatus.CRIADA) {
+            throw new RuntimeException("Só é possível submeter ordens com status CRIADA");
+        }
+
+        ordem.setStatus(OrdemStatus.EM_ANALISE);
+        ordem.setUpdatedBy(getCurrentUser());
+        OrdemServico saved = ordemServicoRepository.save(ordem);
+
+        // add history entry
+        com.mec.mec_backend.model.OrdemHistorico h = new com.mec.mec_backend.model.OrdemHistorico();
+        h.setOrdemServico(saved);
+        h.setAcao("SUBMETIDO_PARA_ANALISE");
+        h.setDetalhes("Ordem submetida para análise");
+        h.setUsuario(getCurrentUser());
+        h.setCreatedAt(java.time.LocalDateTime.now());
+        ordemHistoricoRepository.save(h);
+
+        return OrdemServicoResponse.fromEntity(saved);
     }
 }
 

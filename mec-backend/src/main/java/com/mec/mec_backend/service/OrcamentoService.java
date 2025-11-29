@@ -35,6 +35,7 @@ public class OrcamentoService {
     private final ItemOrcamentoRepository itemOrcamentoRepository;
     private final OrdemServicoRepository ordemServicoRepository;
     private final ProdutoRepository produtoRepository;
+    private final com.mec.mec_backend.repository.OrdemHistoricoRepository ordemHistoricoRepository;
 
     public OrcamentoResponse buscarPorId(Long id) {
         Orcamento o = orcamentoRepository.findById(id)
@@ -46,8 +47,8 @@ public class OrcamentoService {
     @Transactional
     @SuppressWarnings("UnnecessaryBoxing")
     @PreAuthorize("hasRole('GERENTE')")
-    public OrcamentoResponse updateOrcamento(Long orcamentoId, List<ItemOrcamentoRequest> itemsPayload,
-            BigDecimal maoDeObra, BigDecimal desconto, BigDecimal impostos) {
+        public OrcamentoResponse updateOrcamento(Long orcamentoId, List<ItemOrcamentoRequest> itemsPayload,
+            BigDecimal maoDeObra, BigDecimal desconto, BigDecimal impostos, String diagnostico) {
         Orcamento orc = orcamentoRepository.findById(orcamentoId)
                 .orElseThrow(() -> new RuntimeException("Orçamento não encontrado"));
 
@@ -74,6 +75,8 @@ public class OrcamentoService {
 
         for (ItemOrcamento rem : toRemove) {
             itemOrcamentoRepository.delete(rem);
+            // also remove from the in-memory collection to avoid Hibernate trying to merge a deleted instance
+            orc.getItens().remove(rem);
         }
 
         
@@ -115,6 +118,7 @@ public class OrcamentoService {
         if (maoDeObra != null) orc.setMaoDeObra(maoDeObra);
         if (desconto != null) orc.setDesconto(desconto);
         if (impostos != null) orc.setImpostos(impostos);
+        if (diagnostico != null) orc.setDiagnostico(diagnostico);
 
         orc.recalcularTotais();
         orcamentoRepository.save(orc);
@@ -206,6 +210,8 @@ public class OrcamentoService {
         }
 
         itemOrcamentoRepository.delete(item);
+        // remove from parent collection to prevent deleted instance from being merged
+        orc.getItens().remove(item);
 
         orc.recalcularTotais();
         orcamentoRepository.save(orc);
@@ -216,10 +222,35 @@ public class OrcamentoService {
     @Transactional
     @PreAuthorize("hasRole('GERENTE')")
     public OrcamentoResponse submitOrcamento(Long orcamentoId) {
+        return submitOrcamento(orcamentoId, null, null, null, null, null);
+    }
+
+    @Transactional
+    @PreAuthorize("hasRole('GERENTE')")
+    public OrcamentoResponse submitOrcamento(Long orcamentoId, List<ItemOrcamentoRequest> itemsPayload,
+            BigDecimal maoDeObra, BigDecimal desconto, BigDecimal impostos, String diagnostico) {
+        // if items payload provided, use updateOrcamento to synchronize items and fields
+        if (itemsPayload != null) {
+            updateOrcamento(orcamentoId, itemsPayload, maoDeObra, desconto, impostos, diagnostico);
+        } else if (maoDeObra != null || desconto != null || impostos != null || diagnostico != null) {
+            // only scalar fields provided: update them directly
+            Orcamento tmp = orcamentoRepository.findById(orcamentoId)
+                    .orElseThrow(() -> new RuntimeException("Orçamento não encontrado"));
+            OrdemServico ordemTmp = tmp.getOrdemServico();
+            if (ordemTmp != null && ordemTmp.getStatus() != OrdemStatus.EM_ANALISE) {
+                throw new RuntimeException("Não é possível editar orçamento após submissão");
+            }
+            if (maoDeObra != null) tmp.setMaoDeObra(maoDeObra);
+            if (desconto != null) tmp.setDesconto(desconto);
+            if (impostos != null) tmp.setImpostos(impostos);
+            if (diagnostico != null) tmp.setDiagnostico(diagnostico);
+            tmp.recalcularTotais();
+            orcamentoRepository.save(tmp);
+        }
+
         Orcamento orc = orcamentoRepository.findById(orcamentoId)
                 .orElseThrow(() -> new RuntimeException("Orçamento não encontrado"));
 
-        
         orc.recalcularTotais();
         orc.setSubmittedAt(LocalDateTime.now());
         orc.setSubmittedBy(getCurrentUser());
@@ -232,6 +263,15 @@ public class OrcamentoService {
 
         ordem.setStatus(OrdemStatus.AGUARDANDO_CONFIRMACAO);
         ordemServicoRepository.save(ordem);
+
+        // add history entry for orçamento submission
+        com.mec.mec_backend.model.OrdemHistorico h = new com.mec.mec_backend.model.OrdemHistorico();
+        h.setOrdemServico(ordem);
+        h.setAcao("ORCAMENTO_SUBMETIDO_PARA_CONFIRMACAO");
+        h.setDetalhes("Orçamento submetido para confirmação");
+        h.setUsuario(getCurrentUser());
+        h.setCreatedAt(java.time.LocalDateTime.now());
+        ordemHistoricoRepository.save(h);
 
         return OrcamentoResponse.fromEntity(orc);
     }

@@ -20,6 +20,7 @@ import type { Veiculo, VeiculoRequest } from '../../services/veiculoService';
 import type { ClienteResponse } from '../../services/clienteService';
 import ConfirmDialog from '../../components/ConfirmDialog/ConfirmDialog';
 import styles from './GestaoVeiculos.module.css';
+import PaginationNumeric from '../../components/PaginationNumeric/PaginationNumeric';
 
 const GestaoVeiculos: React.FC = () => {
   const [veiculos, setVeiculos] = useState<Veiculo[]>([]);
@@ -233,7 +234,34 @@ const GestaoVeiculos: React.FC = () => {
       setSuccess('Veículo excluído com sucesso!');
       carregarVeiculos();
     } catch (err: any) {
-      setError(err.response?.data?.message || 'Erro ao excluir veículo');
+      const sanitizeBackendString = (s: string) => {
+        if (!s) return s;
+        const quoteMatch = s.match(/"([^"]+)"/);
+        if (quoteMatch && quoteMatch[1]) return quoteMatch[1].trim();
+        const afterStatus = s.replace(/^\s*\d+\s+\w+\s*/,'').trim();
+        return afterStatus || s;
+      };
+
+      const getErrorText = (e: any) => {
+        try {
+          const resp = e?.response?.data;
+          if (!resp) return e?.message || 'Erro ao excluir veículo';
+          if (typeof resp === 'string') return sanitizeBackendString(resp);
+          if (resp.message && String(resp.message).trim().length > 0) return sanitizeBackendString(String(resp.message));
+          if (resp.detail && String(resp.detail).trim().length > 0) return sanitizeBackendString(String(resp.detail));
+          if (resp.error && String(resp.error).toLowerCase() !== 'conflict') return sanitizeBackendString(String(resp.error));
+          const skip = new Set(['status','timestamp','path','error']);
+          for (const k of Object.keys(resp)) {
+            if (skip.has(k)) continue;
+            const v = resp[k];
+            if (typeof v === 'string' && v.trim().length > 0) return sanitizeBackendString(v);
+          }
+          return 'Erro ao excluir veículo';
+        } catch (_ex) {
+          return e?.message || 'Erro ao excluir veículo';
+        }
+      };
+      setError(getErrorText(err));
     } finally {
       setLoading(false);
       setVeiculoToDelete(null);
@@ -417,24 +445,9 @@ const GestaoVeiculos: React.FC = () => {
           )}
 
           {totalPages > 1 && (
-            <div className="d-flex justify-content-center mt-4">
-              <Pagination>
-                <Pagination.First onClick={() => setPage(0)} disabled={page === 0} />
-                <Pagination.Prev onClick={() => setPage(page - 1)} disabled={page === 0} />
-                
-                {[...Array(totalPages)].map((_, index) => (
-                  <Pagination.Item
-                    key={index}
-                    active={index === page}
-                    onClick={() => setPage(index)}
-                  >
-                    {index + 1}
-                  </Pagination.Item>
-                ))}
-                
-                <Pagination.Next onClick={() => setPage(page + 1)} disabled={page === totalPages - 1} />
-                <Pagination.Last onClick={() => setPage(totalPages - 1)} disabled={page === totalPages - 1} />
-              </Pagination>
+            <div className="d-flex justify-content-between align-items-center mt-4">
+              <div>Pagina {page + 1} de {totalPages}</div>
+              <PaginationNumeric totalPages={totalPages} currentPage={page} onPageChange={(p) => setPage(p)} windowSize={2} />
             </div>
           )}
         </Card.Body>

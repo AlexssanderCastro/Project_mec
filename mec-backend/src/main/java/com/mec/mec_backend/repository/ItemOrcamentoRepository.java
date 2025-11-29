@@ -10,5 +10,6 @@ import com.mec.mec_backend.model.ItemOrcamento;
 @Repository
 public interface ItemOrcamentoRepository extends JpaRepository<ItemOrcamento, Long> {
     List<ItemOrcamento> findByOrcamento_Id(Long orcamentoId);
+    boolean existsByProduto_Id(Long produtoId);
 }
 

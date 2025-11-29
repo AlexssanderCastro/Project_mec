@@ -78,4 +78,11 @@ export const veiculoService = {
   excluirVeiculo: async (id: number): Promise<void> => {
     await api.delete(`/veiculos/${id}`);
   },
+
+  listarPorCliente: async (clienteId: number): Promise<Veiculo[]> => {
+    // backend does not expose a direct listarPorCliente for managers, so fetch a large page and filter
+    const resp = await veiculoService.listarTodosVeiculos(0, 200, 'id', 'DESC');
+    if (!resp || !Array.isArray(resp.content)) return [];
+    return resp.content.filter(v => v.cliente && v.cliente.id === clienteId);
+  },
 };

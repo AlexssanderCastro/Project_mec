@@ -2,9 +2,10 @@ import React from 'react';
 import { Row, Col, Card, Badge } from 'react-bootstrap';
 import { useAuth } from '../../contexts/AuthContext';
 import styles from './MeusServicos.module.css';
+import GestaoOrdens from '../Dashboard/GestaoOrdens';
 
 const MeusServicos: React.FC = () => {
-  useAuth();
+  const auth = useAuth();
 
   const servicos = [
     {
@@ -100,57 +101,64 @@ const MeusServicos: React.FC = () => {
       </Row>
 
       <Row>
-        {servicos.map(servico => (
-          <Col lg={12} key={servico.id} className="mb-4">
-            <Card className={styles.servicoCard}>
-              <Card.Body>
-                <Row>
-                  <Col md={8}>
-                    <div className={styles.servicoHeader}>
-                      <h4 className={styles.servicoTitulo}>
-                        <i className="fas fa-wrench me-2"></i>
-                        {servico.tipo}
-                      </h4>
-                      {getStatusBadge(servico.status)}
-                    </div>
-                    
-                    <div className={styles.servicoInfo}>
-                      <div className={styles.infoItem}>
-                        <i className="fas fa-car"></i>
-                        <span><strong>Veículo:</strong> {servico.veiculo}</span>
-                      </div>
-                      <div className={styles.infoItem}>
-                        <i className="fas fa-id-card"></i>
-                        <span><strong>Placa:</strong> {servico.placa}</span>
-                      </div>
-                      <div className={styles.infoItem}>
-                        <i className="fas fa-user-cog"></i>
-                        <span><strong>Mecânico:</strong> {servico.mecanico}</span>
-                      </div>
-                    </div>
-                  </Col>
-                  
-                  <Col md={4}>
-                    <div className={styles.servicoDatas}>
-                      <div className={styles.dataItem}>
-                        <small className="text-muted">Entrada</small>
-                        <strong>{new Date(servico.dataEntrada).toLocaleDateString('pt-BR')}</strong>
-                      </div>
-                      <div className={styles.dataItem}>
-                        <small className="text-muted">Previsão</small>
-                        <strong>{new Date(servico.previsaoEntrega).toLocaleDateString('pt-BR')}</strong>
-                      </div>
-                      <div className={styles.valorServico}>
-                        <small className="text-muted">Valor</small>
-                        <h4 className={styles.valor}>R$ {servico.valor.toFixed(2)}</h4>
-                      </div>
-                    </div>
-                  </Col>
-                </Row>
-              </Card.Body>
-            </Card>
+        {/* If user is gerente, show manager order list instead of cliente services */}
+        {auth.hasRole('GERENTE') ? (
+          <Col lg={12}>
+            <GestaoOrdens />
           </Col>
-        ))}
+        ) : (
+          servicos.map(servico => (
+            <Col lg={12} key={servico.id} className="mb-4">
+              <Card className={styles.servicoCard}>
+                <Card.Body>
+                  <Row>
+                    <Col md={8}>
+                      <div className={styles.servicoHeader}>
+                        <h4 className={styles.servicoTitulo}>
+                          <i className="fas fa-wrench me-2"></i>
+                          {servico.tipo}
+                        </h4>
+                        {getStatusBadge(servico.status)}
+                      </div>
+                      
+                      <div className={styles.servicoInfo}>
+                        <div className={styles.infoItem}>
+                          <i className="fas fa-car"></i>
+                          <span><strong>Veículo:</strong> {servico.veiculo}</span>
+                        </div>
+                        <div className={styles.infoItem}>
+                          <i className="fas fa-id-card"></i>
+                          <span><strong>Placa:</strong> {servico.placa}</span>
+                        </div>
+                        <div className={styles.infoItem}>
+                          <i className="fas fa-user-cog"></i>
+                          <span><strong>Mecânico:</strong> {servico.mecanico}</span>
+                        </div>
+                      </div>
+                    </Col>
+                    
+                    <Col md={4}>
+                      <div className={styles.servicoDatas}>
+                        <div className={styles.dataItem}>
+                          <small className="text-muted">Entrada</small>
+                          <strong>{new Date(servico.dataEntrada).toLocaleDateString('pt-BR')}</strong>
+                        </div>
+                        <div className={styles.dataItem}>
+                          <small className="text-muted">Previsão</small>
+                          <strong>{new Date(servico.previsaoEntrega).toLocaleDateString('pt-BR')}</strong>
+                        </div>
+                        <div className={styles.valorServico}>
+                          <small className="text-muted">Valor</small>
+                          <h4 className={styles.valor}>R$ {servico.valor.toFixed(2)}</h4>
+                        </div>
+                      </div>
+                    </Col>
+                  </Row>
+                </Card.Body>
+              </Card>
+            </Col>
+          ))
+        )}
       </Row>
 
       {servicos.length === 0 && (

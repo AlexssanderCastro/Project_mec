@@ -4,8 +4,10 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.mec.mec_backend.dto.ProdutoRequest;
 import com.mec.mec_backend.model.Produto;
@@ -18,25 +20,25 @@ import lombok.RequiredArgsConstructor;
 public class ProdutoService {
     
     private final ProdutoRepository produtoRepository;
+    private final com.mec.mec_backend.repository.ItemOrcamentoRepository itemOrcamentoRepository;
     
     public Page<Produto> listarProdutosComPaginacao(String search, int page, int size, String sortBy, String sortDir) {
         Sort.Direction direction = sortDir.equalsIgnoreCase("ASC") ? Sort.Direction.ASC : Sort.Direction.DESC;
         Pageable pageable = PageRequest.of(page, size, Sort.by(direction, sortBy));
-        
         if (search != null && !search.trim().isEmpty()) {
             return produtoRepository.searchProdutos(search.trim(), pageable);
         } else {
-            return produtoRepository.findAll(pageable);
+            return produtoRepository.findByAtivoTrue(pageable);
         }
     }
     
     public Page<Produto> listarProdutos(Pageable pageable) {
-        return produtoRepository.findAll(pageable);
+        return produtoRepository.findByAtivoTrue(pageable);
     }
     
     public Page<Produto> buscarProdutos(String search, Pageable pageable) {
         if (search == null || search.trim().isEmpty()) {
-            return produtoRepository.findAll(pageable);
+            return produtoRepository.findByAtivoTrue(pageable);
         }
         return produtoRepository.searchProdutos(search.trim(), pageable);
     }
@@ -92,8 +94,12 @@ public class ProdutoService {
     @Transactional
     public void excluirProduto(Long id) {
         Produto produto = buscarPorId(id);
-        produto.setAtivo(false);
-        produtoRepository.save(produto);
+        // check if product is used in any orçamento items
+        if (itemOrcamentoRepository.existsByProduto_Id(id)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Não é possível excluir o produto: ele está associado a um orçamento/ordens de serviço");
+        }
+        // perform hard delete
+        produtoRepository.delete(produto);
     }
     
     @Transactional

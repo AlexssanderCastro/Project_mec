@@ -8,7 +8,11 @@ import Register from './pages/Register/Register';
 import Dashboard from './pages/Dashboard/Dashboard';
 import CadastroFuncionario from './pages/Dashboard/CadastroFuncionario';
 import GestaoProdutos from './pages/Dashboard/GestaoProdutos';
+import GestaoClientes from './pages/Dashboard/GestaoClientes';
+import Agendamentos from './pages/Dashboard/Agendamentos';
 import GestaoVeiculos from './pages/Dashboard/GestaoVeiculos';
+import GestaoOrdens from './pages/Dashboard/GestaoOrdens';
+import OrdemDetail from './pages/Dashboard/OrdemDetail';
 import MeusServicos from './pages/Cliente/MeusServicos';
 import MeusVeiculos from './pages/Cliente/MeusVeiculos';
 import Perfil from './pages/Perfil/Perfil';
@@ -59,6 +63,47 @@ const App: React.FC = () => {
             <ProtectedRoute requiredRole="GERENTE">
               <DashboardLayout>
                 <GestaoVeiculos />
+              </DashboardLayout>
+            </ProtectedRoute>
+          } />
+
+          <Route path="/clientes" element={
+            <ProtectedRoute requiredRole="GERENTE">
+              <DashboardLayout>
+                <GestaoClientes />
+              </DashboardLayout>
+            </ProtectedRoute>
+          } />
+
+          <Route path="/agendamentos" element={
+            <ProtectedRoute requiredRole="GERENTE">
+              <DashboardLayout>
+                <Agendamentos />
+              </DashboardLayout>
+            </ProtectedRoute>
+          } />
+
+          <Route path="/ordens" element={
+            <ProtectedRoute requiredRole="GERENTE">
+              <DashboardLayout>
+                <GestaoOrdens />
+              </DashboardLayout>
+            </ProtectedRoute>
+          } />
+
+          {/* Alias route so Sidebar 'Serviços' (/servicos) works */}
+          <Route path="/servicos" element={
+            <ProtectedRoute requiredRole="GERENTE">
+              <DashboardLayout>
+                <GestaoOrdens />
+              </DashboardLayout>
+            </ProtectedRoute>
+          } />
+
+          <Route path="/dashboard/ordens/:id" element={
+            <ProtectedRoute requiredRole="GERENTE">
+              <DashboardLayout>
+                <OrdemDetail />
               </DashboardLayout>
             </ProtectedRoute>
           } />

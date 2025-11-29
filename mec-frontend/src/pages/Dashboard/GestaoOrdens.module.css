@@ -1,0 +1,46 @@
+.gestaoOrdensPage { padding: 20px; }
+.header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.title { margin: 0; font-size: 1.4rem; }
+.subtitle { margin: 0; color: #6c757d; }
+.btnNovo { }
+.tableCard { margin-top: 12px; }
+.table { }
+
+.statusMenu { min-width: 220px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); border-radius: 6px; }
+
+.filterIconButton {
+	display:inline-flex;
+	align-items:center;
+	justify-content:center;
+	width:30px;
+	height:30px;
+	border-radius:50%;
+	border:1px solid #dcdcdc;
+	background:#fff;
+	color:#333;
+	cursor:pointer;
+}
+.filterIconButton i { font-size:14px; }
+
+/* Table styling improvements */
+.tableCard { overflow-x:auto; }
+.table { width:100%; border-collapse:collapse; }
+.table th, .table td { padding:10px 12px; vertical-align:middle; }
+.table thead th { background:#f8f9fa; font-weight:600; }
+.table thead th { position: relative; }
+.table thead th button { color: inherit; text-decoration: none; }
+
+/* active sorted header style to resemble OrdemDetail header block */
+.sortActive { background: linear-gradient(180deg,#eef6ff,#f8fbff); border-bottom: 3px solid #cfe1ff; }
+.sortActive button span { font-weight:700; }
+.sortActive i { color:#0d6efd; }
+
+.table thead th i.fas { margin-left:4px; color:#888; }
+.table thead th.sortActive i.fas { color:#0d6efd; }
+.table tbody tr:hover { background:#fbfbfb; }
+
+@media (max-width: 768px) {
+	.table th, .table td { padding:8px 6px; font-size:0.9rem; }
+	.filterIconButton { width:26px; height:26px; }
+	.statusMenu { min-width:180px; }
+}

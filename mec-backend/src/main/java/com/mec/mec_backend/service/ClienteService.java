@@ -58,6 +58,15 @@ public class ClienteService {
             .collect(Collectors.toList());
     }
 
+    public List<ClienteResponse> listarClientes(String q) {
+        if (q == null || q.isBlank()) return listarClientes();
+        String term = q.trim();
+        return clienteRepository.findByNomeContainingIgnoreCaseOrEmailContainingIgnoreCase(term, term)
+            .stream()
+            .map(ClienteResponse::fromCliente)
+            .collect(Collectors.toList());
+    }
+
     public ClienteResponse atualizarCliente(Long id, UpdateClienteRequest request) {
         Cliente cliente = clienteRepository.findById(id)
             .orElseThrow(() -> new RuntimeException("Cliente não encontrado"));

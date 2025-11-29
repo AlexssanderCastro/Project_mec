@@ -40,6 +40,12 @@ public class OrdemServicoController {
         return ResponseEntity.ok(ordemServicoService.listarPorCliente(clienteId));
     }
 
+    @GetMapping
+    @PreAuthorize("hasRole('GERENTE')")
+    public ResponseEntity<List<OrdemServicoResponse>> listAll() {
+        return ResponseEntity.ok(ordemServicoService.listarTodos());
+    }
+
     @PostMapping
     @PreAuthorize("hasRole('GERENTE')")
     public ResponseEntity<OrdemServicoResponse> create(@RequestParam Long clienteId,
@@ -84,6 +90,35 @@ public class OrdemServicoController {
     @PreAuthorize("hasRole('GERENTE')")
     public ResponseEntity<OrdemServicoResponse> concluir(@PathVariable Long id) {
         return ResponseEntity.ok(ordemServicoService.concluirOrdem(id));
+    }
+
+    @GetMapping("/{id}/historico")
+    @PreAuthorize("hasRole('GERENTE') or @permissionService.isOrdemOwner(#id)")
+    public ResponseEntity<java.util.List<com.mec.mec_backend.dto.OrdemHistoricoResponse>> getHistorico(@PathVariable Long id) {
+        var list = ordemServicoService.listarHistorico(id).stream()
+                .map(com.mec.mec_backend.dto.OrdemHistoricoResponse::fromEntity)
+                .toList();
+        return ResponseEntity.ok(list);
+    }
+
+    @PostMapping("/{id}/historico")
+    @PreAuthorize("hasRole('GERENTE') or @permissionService.isOrdemOwner(#id)")
+    public ResponseEntity<com.mec.mec_backend.dto.OrdemHistoricoResponse> addHistorico(@PathVariable Long id,
+            @RequestBody(required = false) String detalhes) {
+        com.mec.mec_backend.model.OrdemHistorico saved = ordemServicoService.adicionarHistorico(id, "MANUAL", detalhes);
+        return ResponseEntity.ok(com.mec.mec_backend.dto.OrdemHistoricoResponse.fromEntity(saved));
+    }
+
+    @PostMapping("/{id}/submeter")
+    @PreAuthorize("hasRole('GERENTE')")
+    public ResponseEntity<OrdemServicoResponse> submeterParaAnalise(@PathVariable Long id) {
+        return ResponseEntity.ok(ordemServicoService.submeterOrdem(id));
+    }
+
+    @PostMapping("/{id}/orcamento")
+    @PreAuthorize("hasRole('GERENTE')")
+    public ResponseEntity<OrdemServicoResponse> criarOrcamento(@PathVariable Long id) {
+        return ResponseEntity.ok(ordemServicoService.criarOrcamentoParaOrdem(id));
     }
 
 }
