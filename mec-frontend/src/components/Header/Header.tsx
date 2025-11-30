@@ -1,5 +1,5 @@
 import React from 'react';
-import { Navbar, Nav, Container, Button, NavDropdown } from 'react-bootstrap';
+import { Navbar, Nav, Container, NavDropdown } from 'react-bootstrap';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import styles from './Header.module.css';
@@ -35,8 +35,8 @@ const Header: React.FC = () => {
                     <Nav.Link as={Link} to="/meus-veiculos" className={styles.navLink}>
                       <i className="fas fa-car"></i> Meus Veículos
                     </Nav.Link>
-                    <Nav.Link as={Link} to="/agendar" className={styles.navLink}>
-                      <i className="fas fa-calendar-plus"></i> Agendar Serviço
+                    <Nav.Link as={Link} to="/meus-agendamentos" className={styles.navLink}>
+                      <i className="fas fa-calendar-check"></i> Meus Agendamentos
                     </Nav.Link>
                   </>
                 ) : (
@@ -72,7 +72,7 @@ const Header: React.FC = () => {
                 <Nav.Link href="#services" className={styles.navLink}><i className="fas fa-tools"></i> Serviços</Nav.Link>
                 <Nav.Link href="#about" className={styles.navLink}><i className="fas fa-info-circle"></i> Sobre Nós</Nav.Link>
                 <Nav.Link href="#contact" className={styles.navLink}><i className="fas fa-phone"></i> Contato</Nav.Link>
-                <Button as={Link} to="/login" className={styles.btnLogin}><i className="fas fa-sign-in-alt"></i> Login</Button>
+                <Link to="/login" className={`${styles.btnLogin} btn btn-primary`}><i className="fas fa-sign-in-alt"></i> Login</Link>
               </>
             )}
           </Nav>

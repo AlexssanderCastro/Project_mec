@@ -7,6 +7,8 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -18,17 +20,21 @@ import com.mec.mec_backend.model.Role;
 import com.mec.mec_backend.model.Usuario;
 import com.mec.mec_backend.model.Veiculo;
 import com.mec.mec_backend.repository.ClienteRepository;
+import com.mec.mec_backend.repository.OrdemServicoRepository;
 import com.mec.mec_backend.repository.VeiculoRepository;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class VeiculoService {
     
     private final VeiculoRepository veiculoRepository;
     private final ClienteRepository clienteRepository;
-    private final com.mec.mec_backend.repository.OrdemServicoRepository ordemServicoRepository;
+    private final OrdemServicoRepository ordemServicoRepository;
+    private final com.mec.mec_backend.service.UsuarioService usuarioService;
     
     public List<VeiculoResponse> listarMeusVeiculos(Usuario usuario) {
         if (usuario.getCliente() == null) {
@@ -136,11 +142,10 @@ public class VeiculoService {
     @Transactional
     public void excluirVeiculo(Long id) {
         Veiculo veiculo = buscarPorId(id);
-        // check if vehicle is associated with any ordem de serviço
         if (ordemServicoRepository.existsByVeiculo_Id(id)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Não é possível excluir o veículo: associado a ordens de serviço");
         }
-        // perform hard delete
+        
         veiculoRepository.delete(veiculo);
     }
     
@@ -154,6 +159,50 @@ public class VeiculoService {
             if (request.getClienteId() == null) {
                 throw new RuntimeException("Cliente deve ser informado");
             }
+        }
+    }
+
+    public List<VeiculoResponse> listarMeusVeiculosParaUsuarioAtual() {
+        try {
+            Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+            if (auth == null) return java.util.List.of();
+            Object principal = auth.getPrincipal();
+            String username = null;
+            if (principal instanceof com.mec.mec_backend.security.UserDetailsImpl ud) {
+                username = ud.getUsername();
+            }
+            if (username == null) return java.util.List.of();
+            Usuario usuario = usuarioService.buscarPorUsername(username);
+            return listarMeusVeiculos(usuario);
+        } catch (RuntimeException e) {
+            log.warn("Erro ao obter usuário atual para listar veículos", e);
+            return java.util.List.of();
+        }
+    }
+
+    public VeiculoResponse cadastrarVeiculoParaUsuarioAtual(VeiculoRequest request) {
+        try {
+            Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+            if (auth == null) throw new RuntimeException("Usuário não autenticado");
+            Object principal = auth.getPrincipal();
+            if (!(principal instanceof com.mec.mec_backend.security.UserDetailsImpl ud)) throw new RuntimeException("Usuário inválido");
+            Usuario usuario = usuarioService.buscarPorUsername(ud.getUsername());
+            return cadastrarVeiculo(request, usuario);
+        } catch (RuntimeException e) {
+            throw e;
+        }
+    }
+
+    public VeiculoResponse atualizarVeiculoParaUsuarioAtual(Long id, VeiculoRequest request) {
+        try {
+            Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+            if (auth == null) throw new RuntimeException("Usuário não autenticado");
+            Object principal = auth.getPrincipal();
+            if (!(principal instanceof com.mec.mec_backend.security.UserDetailsImpl ud)) throw new RuntimeException("Usuário inválido");
+            Usuario usuario = usuarioService.buscarPorUsername(ud.getUsername());
+            return atualizarVeiculo(id, request, usuario);
+        } catch (RuntimeException e) {
+            throw e;
         }
     }
 }

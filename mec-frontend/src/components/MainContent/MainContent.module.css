@@ -71,7 +71,8 @@ html {
 
 /* Services Section */
 .services {
-    background-color: #f0f0f0;
+    background-color: var(--header-gray); /* match header gray */
+    color: white;
 }
 
 .serviceCard {
@@ -145,7 +146,8 @@ html {
 
 /* Highlights Section */
 .highlights {
-    background-color: #f0f0f0;
+    background-color: var(--header-gray); /* match header gray */
+    color: white;
 }
 
 .highlightCard {
@@ -182,17 +184,18 @@ html {
 
 .contactCard {
     padding: 2rem;
-    background-color: #f0f0f0; /* Light gray background */
+    background-color: var(--header-gray); /* match header gray */
+    color: white;
     border-radius: 0.5rem;
     transition: all 0.3s ease-in-out;
     height: 100%;
-    box-shadow: 0 0 1rem rgba(0, 0, 0, 0.1); /* Subtle shadow on outlines */
+    box-shadow: 0 0 1rem rgba(0, 0, 0, 0.08);
 }
 
 .contactCard:hover {
-    background-color: #e0e0e0; /* Slightly darker on hover */
-    transform: translateY(-5px); /* Lift effect on hover */
-    box-shadow: 0 0 1.5rem rgba(0, 0, 0, 0.2); /* More pronounced shadow on hover */
+    background-color: rgba(255,255,255,0.02);
+    transform: translateY(-5px);
+    box-shadow: 0 0 1.5rem rgba(0, 0, 0, 0.16);
 }
 
 .contactIcon {

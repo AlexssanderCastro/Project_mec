@@ -46,7 +46,6 @@ const CadastroFuncionario: React.FC = () => {
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
-    // Limpa erro do campo ao digitar
     if (touched[name] && fieldErrors[name]) {
       setFieldErrors({ ...fieldErrors, [name]: '' });
     }
@@ -77,7 +76,7 @@ const CadastroFuncionario: React.FC = () => {
     }
 
     setFieldErrors(errors);
-    // Marca todos os campos como touched
+    
     const allTouched: Record<string, boolean> = {};
     Object.keys(formData).forEach(key => {
       allTouched[key] = true;
@@ -92,7 +91,7 @@ const CadastroFuncionario: React.FC = () => {
     setError('');
     setSuccess('');
 
-    // Validação customizada
+    
     if (!validateForm()) {
       return;
     }
@@ -108,7 +107,7 @@ const CadastroFuncionario: React.FC = () => {
         setSelectedUser(null);
         loadFuncionarios();
       } else if (modalMode === 'edit' && selectedUser) {
-        // Remove password se estiver vazio
+        
         const updateData: any = { ...formData };
         if (!updateData.password || updateData.password.trim() === '') {
           delete updateData.password;
@@ -122,14 +121,13 @@ const CadastroFuncionario: React.FC = () => {
       }
     } catch (err: any) {
       if (err.response?.data?.errors) {
-        // Erros de validação de campo
         const errors: Record<string, string> = {};
         err.response.data.errors.forEach((error: any) => {
           errors[error.field] = error.message;
         });
         setFieldErrors(errors);
       } else {
-        // Erro geral
+        
         setError(err.response?.data?.message || 'Erro ao processar operação');
       }
     } finally {

@@ -9,13 +9,15 @@ import Dashboard from './pages/Dashboard/Dashboard';
 import CadastroFuncionario from './pages/Dashboard/CadastroFuncionario';
 import GestaoProdutos from './pages/Dashboard/GestaoProdutos';
 import GestaoClientes from './pages/Dashboard/GestaoClientes';
-import Agendamentos from './pages/Dashboard/Agendamentos';
+import AgendamentosManager from './pages/Dashboard/AgendamentosManager';
+const Agendar = React.lazy(() => import('./pages/Cliente/Agendar'));
 import GestaoVeiculos from './pages/Dashboard/GestaoVeiculos';
 import GestaoOrdens from './pages/Dashboard/GestaoOrdens';
 import OrdemDetail from './pages/Dashboard/OrdemDetail';
 import MeusServicos from './pages/Cliente/MeusServicos';
 import MeusVeiculos from './pages/Cliente/MeusVeiculos';
 import Perfil from './pages/Perfil/Perfil';
+import MeusAgendamentos from './pages/Cliente/MeusAgendamentos';
 import Layout from './components/layout/Layout';
 import DashboardLayout from './components/layout/DashboardLayout';
 import 'bootstrap/dist/css/bootstrap.min.css';
@@ -78,7 +80,7 @@ const App: React.FC = () => {
           <Route path="/agendamentos" element={
             <ProtectedRoute requiredRole="GERENTE">
               <DashboardLayout>
-                <Agendamentos />
+                <AgendamentosManager />
               </DashboardLayout>
             </ProtectedRoute>
           } />
@@ -116,6 +118,14 @@ const App: React.FC = () => {
             </ProtectedRoute>
           } />
 
+          <Route path="/meus-agendamentos" element={
+            <ProtectedRoute allowedRoles={["CLIENTE"]}>
+              <DashboardLayout>
+                <MeusAgendamentos />
+              </DashboardLayout>
+            </ProtectedRoute>
+          } />
+
           <Route path="/meus-veiculos" element={
             <ProtectedRoute allowedRoles={['CLIENTE']}>
               <DashboardLayout>
@@ -125,11 +135,11 @@ const App: React.FC = () => {
           } />
 
           <Route path="/agendar" element={
-            <ProtectedRoute allowedRoles={['CLIENTE']}>
+            <ProtectedRoute allowedRoles={['CLIENTE','GERENTE']}>
               <DashboardLayout>
-                <div style={{ padding: '2rem' }}>
-                  <h2>Agendar Serviço - Em construção</h2>
-                </div>
+                <React.Suspense fallback={<div style={{padding:'2rem'}}>Carregando...</div>}>
+                  <Agendar />
+                </React.Suspense>
               </DashboardLayout>
             </ProtectedRoute>
           } />

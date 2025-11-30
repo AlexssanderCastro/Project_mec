@@ -29,7 +29,6 @@ public class UsuarioService {
         Usuario usuario = usuarioRepository.findById(usuarioId)
             .orElseThrow(() -> new RuntimeException("Usuário não encontrado"));
 
-        // Buscar e atualizar dados pessoais de Cliente ou Funcionario
         if (usuario.getRole() == Role.CLIENTE) {
             Cliente cliente = clienteRepository.findByUsuario(usuario)
                 .orElseThrow(() -> new RuntimeException("Cliente não encontrado"));

@@ -1,0 +1,43 @@
+.page {
+  padding: 1.5rem;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.title { margin: 0; }
+.subtitle { margin: 0; color: #6b7280 }
+
+.emptyCard { border-radius: 10px; box-shadow: 0 8px 30px rgba(16,24,40,0.06); }
+
+.cardItem { border-radius: 10px; box-shadow: 0 6px 18px rgba(16,24,40,0.04); }
+.rowTop { display:flex; align-items:center; justify-content:space-between; }
+.titleItem { margin: 0 0 6px 0; }
+.meta { color: #374151; margin: 4px 0 }
+
+.statusPill { display:inline-block; padding:8px 12px; border-radius:12px; font-weight:800; font-size:1rem; color:white; position:absolute; top:12px; right:16px; border:2px solid rgba(0,0,0,0.06); box-shadow:0 4px 12px rgba(0,0,0,0.08); }
+
+.filtersRow { margin-bottom: 1rem; display:flex; justify-content:flex-end; }
+
+.servicoCard { border-radius: 10px; box-shadow: 0 8px 30px rgba(16,24,40,0.06); position: relative; padding-bottom: 56px; }
+.servicoHeader { display:flex; align-items:center; justify-content:space-between; }
+.servicoTitulo { margin:0; }
+.servicoInfo { margin-top:8px }
+.infoItem { display:flex; gap:8px; align-items:center; color:#374151; margin:6px 0 }
+.servicoDatas { margin-top:8px }
+.dataItem { margin-bottom:6px }
+.btnAgendar { border-radius: 8px; }
+
+.cardActions {
+  position: absolute;
+  right: 16px;
+  bottom: 12px;
+  display: flex;
+  gap: 8px;
+}
+
+.btnAgendar { border-radius: 8px; }

@@ -21,23 +21,21 @@ const OrdemDetail: React.FC = () => {
   const [activeTab, setActiveTab] = useState<string>('info');
   const [historico, setHistorico] = useState<OrdemHistorico[]>([]);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [avancarClicked, setAvancarClicked] = useState(false);
   const [validationErrors, setValidationErrors] = useState<{ dataInicio?: string; dataConclusao?: string; cliente?: string }>({});
 
-  // confirmation dialogs
   const [showConfirmCancel, setShowConfirmCancel] = useState(false);
   const [showConfirmStart, setShowConfirmStart] = useState(false);
   const [showConfirmFinalizarConserto, setShowConfirmFinalizarConserto] = useState(false);
   const [showConfirmConcluir, setShowConfirmConcluir] = useState(false);
 
-  // new item form
   const [descricao, setDescricao] = useState('');
   const [valorUnitario, setValorUnitario] = useState('');
   const [quantidade, setQuantidade] = useState<number>(1);
   const [selectedProdutoId, setSelectedProdutoId] = useState<number | null>(null);
-  const [produtoSuggestions, setProdutoSuggestions] = useState<any[]>([]);
+  const [produtoSuggestions] = useState<any[]>([]);
   const [produtos, setProdutos] = useState<any[]>([]);
   const [maoDeObra, setMaoDeObra] = useState<number | null>(null);
   const [diagnostico, setDiagnostico] = useState<string>('');
@@ -46,7 +44,6 @@ const OrdemDetail: React.FC = () => {
 
   useEffect(() => {
     if (id) carregar(Number(id));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
   const isEditable = (ordem as any)?.status === 'CRIADA';
@@ -67,7 +64,6 @@ const OrdemDetail: React.FC = () => {
       'ITEM_ORCAMENTO_REMOVIDO': 'Item de orçamento removido'
     };
     if (map[acao]) return map[acao];
-    // fallback: replace underscores with spaces and capitalize
     return String(acao).replace(/_/g, ' ').toLowerCase().replace(/(^|\s)\S/g, s => s.toUpperCase());
   };
 
@@ -77,15 +73,14 @@ const OrdemDetail: React.FC = () => {
     try {
       const o = await ordemService.buscarPorId(orderId);
       setOrdem(o);
-      // show orçamento tab when an orçamento exists (visibility), editing controlled elsewhere
       setOrcamentoEnabled(!!(o as any)?.orcamentoId);
       setDataInicioInput((o as any)?.dataInicio ? String((o as any).dataInicio).split('T')[0] : '');
       setDataConclusaoInput((o as any)?.dataConclusao ? String((o as any).dataConclusao).split('T')[0] : '');
       if ((o as any)?.orcamentoId) {
         const orc = await orcamentoService.buscarPorId((o as any).orcamentoId);
-          setMaoDeObra(orc.maoDeObra ?? null); // Ensure maoDeObra is read from backend orcamento
+          setMaoDeObra(orc.maoDeObra ?? null);
           setDiagnostico(orc.diagnostico ?? '');
-          setOrcamento(orc); // Set the orcamento after reading maoDeObra
+          setOrcamento(orc);
           setOrcamentoItems(Array.isArray(orc.itens) ? orc.itens.map((it: any) => ({ ...it })) : []);
       } else {
         setOrcamento(null);
@@ -97,16 +92,15 @@ const OrdemDetail: React.FC = () => {
     } catch (e) {
       console.error('Erro ao carregar ordem', e);
       setError('Erro ao carregar ordem');
-    } finally {
+      } finally {
       setLoading(false);
     }
   };
   
   const updateLocalItem = (itemId: number, changes: Partial<any>) => {
     setOrcamentoItems(prev => prev.map(it => it.id === itemId ? { ...it, ...changes } : it));
-    setOrcamento(prev => prev ? { ...prev, itens: prev.itens.map((it: any) => it.id === itemId ? { ...it, ...changes } : it) } : prev);
+    setOrcamento((prev: any | null) => prev ? { ...prev, itens: prev.itens.map((it: any) => it.id === itemId ? { ...it, ...changes } : it) } : prev);
 
-    // debounce save
     try {
       const existing = saveTimers.current[itemId];
       if (existing) window.clearTimeout(existing);
@@ -120,7 +114,6 @@ const OrdemDetail: React.FC = () => {
   const handleUpdateItem = async (itemId: number) => {
     const item = orcamentoItems.find(i => i.id === itemId);
     if (!item) return;
-    // don't reload the whole order here; update the orcamento from response
     setLoading(true);
     try {
       const payload = {
@@ -130,7 +123,6 @@ const OrdemDetail: React.FC = () => {
         quantidade: item.quantidade != null ? Number(item.quantidade) : null
       };
       const resp = await orcamentoService.updateItem(itemId, payload);
-      // resp is OrcamentoResponse
       setOrcamento(resp);
       setOrcamentoItems(Array.isArray(resp.itens) ? resp.itens.map((it: any) => ({ ...it })) : []);
       setSuccess('Item atualizado');
@@ -139,7 +131,6 @@ const OrdemDetail: React.FC = () => {
       setError('Erro ao atualizar item');
     } finally {
       setLoading(false);
-      // clear timer reference
       try { delete saveTimers.current[itemId]; } catch (e) {}
     }
   };
@@ -174,24 +165,19 @@ const OrdemDetail: React.FC = () => {
   };
 
   const handleAvancar = async () => {
-    // Validate required fields, save current info, create orçamento if needed and submit ordem (EM_ANALISE)
     if (!id) return setError('ID da ordem inválido');
 
-    // reset validation
     setValidationErrors({});
     const errs: typeof validationErrors = {};
 
-    // require cliente
     if (!((ordem as any)?.cliente && (ordem as any).cliente.id)) {
       errs.cliente = 'Cliente não associado à ordem';
     }
 
-    // require dataInicio
     if (!dataInicioInput) {
       errs.dataInicio = 'Data de início é obrigatória';
     }
 
-    // if dataConclusao present, ensure >= dataInicio
     if (dataConclusaoInput && dataInicioInput) {
       try {
         const dInicio = new Date(dataInicioInput);
@@ -200,7 +186,7 @@ const OrdemDetail: React.FC = () => {
           errs.dataConclusao = 'Data de conclusão não pode ser anterior à data de início';
         }
       } catch (e) {
-        // ignore parse errors, validation will block if missing
+        
       }
     }
 
@@ -220,7 +206,6 @@ const OrdemDetail: React.FC = () => {
       await ordemService.atualizarOrdem(Number(id), payload);
       let newO = await carregar(Number(id));
 
-      // if orcamento not present, request backend to create one
       if (!((newO as any)?.orcamentoId)) {
         try {
           await ordemService.criarOrcamento(Number(id));
@@ -230,7 +215,6 @@ const OrdemDetail: React.FC = () => {
         }
       }
 
-      // submit ordem to put it into EM_ANALISE so orçamento becomes editable
       try {
         await ordemService.submeterOrdem(Number(id));
         newO = await carregar(Number(id));
@@ -240,7 +224,6 @@ const OrdemDetail: React.FC = () => {
         return;
       }
 
-      // Open orçamento tab and mark that Avançar was clicked so we hide the button
       setActiveTab('orcamento');
       setAvancarClicked(true);
       setSuccess('A ordem foi submetida para análise e o orçamento está disponível');
@@ -249,17 +232,6 @@ const OrdemDetail: React.FC = () => {
       setError('Erro ao avançar');
     } finally {
       setLoading(false);
-    }
-  };
-
-  const handleProdutoSearch = async (q: string) => {
-    // keep for compatibility but prefer dropdown; still allow filtering suggestions
-    setDescricao(q);
-    try {
-      const res = await produtoService.listarProdutos(0, 50, 'id', 'DESC', q || undefined);
-      setProdutoSuggestions(res.content || []);
-    } catch (e) {
-      console.error('Erro ao buscar produtos', e);
     }
   };
 
@@ -272,12 +244,11 @@ const OrdemDetail: React.FC = () => {
     }
   };
 
-  // load products when user opens orçamento tab
   useEffect(() => {
     if (activeTab === 'orcamento' && orcamentoEnabled) {
       fetchProdutos();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    
   }, [activeTab, orcamentoEnabled]);
 
   const handleSalvarOrcamento = async () => {
@@ -306,10 +277,8 @@ const OrdemDetail: React.FC = () => {
       const payload = { produtoId: selectedProdutoId, descricao: descricao || null, valorUnitario: valorUnitario ? Number(valorUnitario) : null, quantidade };
       console.debug('Adding item payload:', payload);
       const resp = await orcamentoService.addItem(orcamento.id, payload);
-      // update local orcamento and items from response without reloading whole order
       setOrcamento(resp);
       setOrcamentoItems(Array.isArray(resp.itens) ? resp.itens.map((it: any) => ({ ...it })) : []);
-      // clear inputs after adding (reset to initial state)
       setDescricao('');
       setValorUnitario('');
       setSelectedProdutoId(null);
@@ -317,8 +286,6 @@ const OrdemDetail: React.FC = () => {
       setSuccess('Item adicionado');
     } catch (e) {
       console.error('Erro ao adicionar item', e);
-      // show more details if available
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const anyE: any = e;
       if (anyE?.response) {
         console.error('Response data:', anyE.response.data, 'status:', anyE.response.status);
@@ -334,7 +301,6 @@ const OrdemDetail: React.FC = () => {
     if (orcamento.submittedAt) return setError('Orçamento já foi submetido');
     if (!(ordem as any)?.status || (ordem as any)?.status !== 'EM_ANALISE') return setError('Ordem não está em análise; não é possível submeter o orçamento');
     try {
-      // send current orcamento data to ensure latest edits are persisted on submit
       const payload: any = {
         itens: orcamentoItems.length ? orcamentoItems.map(it => ({ id: it.id, produtoId: it.produtoId ?? null, descricao: it.descricao ?? null, valorUnitario: it.valorUnitario != null ? Number(it.valorUnitario) : (it.valor != null ? Number(it.valor) : null), quantidade: it.quantidade != null ? Number(it.quantidade) : null })) : undefined,
         maoDeObra: maoDeObra ?? orcamento.maoDeObra ?? undefined,
@@ -349,7 +315,6 @@ const OrdemDetail: React.FC = () => {
     }
   };
 
-  // lifecycle actions with confirmations
   const handleConfirmCancel = async () => {
     if (!id) return setError('ID da ordem inválido');
     setLoading(true);
@@ -507,8 +472,7 @@ const OrdemDetail: React.FC = () => {
 
               <Tab.Content className="mt-3">
                 <Tab.Pane eventKey="info">
-                  <Form onSubmit={e => { e.preventDefault(); /* handled by button */ }}>
-                    {/* número da ordem é gerado automaticamente e exibido no header */}
+                  <Form onSubmit={e => { e.preventDefault(); }}>
 
                     <Form.Group className="mb-3" controlId="observacoes">
                       <Form.Label>Observações</Form.Label>
@@ -569,7 +533,7 @@ const OrdemDetail: React.FC = () => {
                       )}
                     </div>
                     
-                    {/* Back button moved to top; removed duplicate */}
+                    
                   </Form>
                 </Tab.Pane>
 
@@ -712,7 +676,7 @@ const OrdemDetail: React.FC = () => {
                         <Form.Control type="number" value={maoDeObra ?? ''} onChange={e => setMaoDeObra(e.target.value ? Number(e.target.value) : null)} placeholder="Valor da mão de obra" disabled={!orcamentoEditable} />
                       </Form.Group>
 
-                      {/* Desconto removido conforme solicitado (campo gerenciado apenas no backend quando aplicável) */}
+                      
 
                       <Form.Group className="mb-3" controlId="diagnostico">
                         <Form.Label>Diagnóstico</Form.Label>
@@ -749,7 +713,7 @@ const OrdemDetail: React.FC = () => {
                         )}
                       </div>
 
-                      {/* Lifecycle action buttons: Cancel / Confirm / Finalize */}
+                      
                       <div className="d-flex gap-2 mt-3">
                         {orcamento?.submittedAt && ['EM_ANALISE', 'AGUARDANDO_CONFIRMACAO'].includes(((ordem as any)?.status ?? '').toString()) && (
                           <>
@@ -785,11 +749,11 @@ const OrdemDetail: React.FC = () => {
             </Tab.Container>
           )}
         </Card.Body>
-        {/* Confirmation dialogs for lifecycle actions */}
+        
         <ConfirmDialog show={showConfirmCancel} title="Confirmar cancelamento" message="Deseja realmente cancelar esta ordem? Esta ação não poderá ser desfeita." variant="danger" confirmText="Sim, cancelar" onConfirm={handleConfirmCancel} onCancel={() => setShowConfirmCancel(false)} />
         <ConfirmDialog show={showConfirmStart} title="Confirmar início do serviço" message="Deseja confirmar e iniciar o serviço?" variant="primary" confirmText="Sim, iniciar" onConfirm={handleConfirmStart} onCancel={() => setShowConfirmStart(false)} />
         <ConfirmDialog show={showConfirmFinalizarConserto} title="Confirmar finalizar conserto" message="Deseja mover a ordem para o estado de finalização?" variant="warning" confirmText="Sim, marcar finalizando" onConfirm={handleConfirmFinalizarConserto} onCancel={() => setShowConfirmFinalizarConserto(false)} />
-        <ConfirmDialog show={showConfirmConcluir} title="Confirmar conclusão" message="Deseja concluir a ordem (marcar como finalizada)?" variant="success" confirmText="Sim, concluir" onConfirm={handleConfirmConcluir} onCancel={() => setShowConfirmConcluir(false)} />
+        <ConfirmDialog show={showConfirmConcluir} title="Confirmar conclusão" message="Deseja concluir a ordem (marcar como finalizada)?" variant="primary" confirmText="Sim, concluir" onConfirm={handleConfirmConcluir} onCancel={() => setShowConfirmConcluir(false)} />
         <ConfirmDialog show={showRemoveConfirm} title="Confirmar remoção" message="Deseja remover este item do orçamento? Esta ação não poderá ser desfeita." variant="danger" confirmText="Remover" onConfirm={handleConfirmRemove} onCancel={handleCancelRemove} />
       </Card>
     </Container>

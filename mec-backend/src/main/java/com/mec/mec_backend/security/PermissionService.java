@@ -10,6 +10,7 @@ import com.mec.mec_backend.model.OrdemServico;
 import com.mec.mec_backend.model.Usuario;
 import com.mec.mec_backend.repository.OrdemServicoRepository;
 import com.mec.mec_backend.repository.OrcamentoRepository;
+import com.mec.mec_backend.repository.AgendamentoRepository;
 
 import lombok.RequiredArgsConstructor;
 
@@ -19,6 +20,7 @@ public class PermissionService {
 
     private final OrdemServicoRepository ordemServicoRepository;
     private final OrcamentoRepository orcamentoRepository;
+    private final AgendamentoRepository agendamentoRepository;
 
     public boolean isOrdemOwner(Long ordemId) {
         if (ordemId == null) return false;
@@ -51,6 +53,27 @@ public class PermissionService {
             var orc = opt.get();
             if (orc.getCliente() == null || orc.getCliente().getUsuario() == null) return false;
             var usuario = orc.getCliente().getUsuario();
+            Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+            if (auth == null) return false;
+            Object principal = auth.getPrincipal();
+            if (principal instanceof com.mec.mec_backend.security.UserDetailsImpl ud) {
+                Long userId = ud.getId();
+                return usuario.getId().equals(userId);
+            }
+            return false;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    public boolean isAgendamentoOwner(Long agendamentoId) {
+        if (agendamentoId == null) return false;
+        try {
+            var opt = agendamentoRepository.findById(agendamentoId);
+            if (opt.isEmpty()) return false;
+            var ag = opt.get();
+            if (ag.getCliente() == null || ag.getCliente().getUsuario() == null) return false;
+            var usuario = ag.getCliente().getUsuario();
             Authentication auth = SecurityContextHolder.getContext().getAuthentication();
             if (auth == null) return false;
             Object principal = auth.getPrincipal();

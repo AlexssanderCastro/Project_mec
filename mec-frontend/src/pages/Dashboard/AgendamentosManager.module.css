@@ -1,0 +1,95 @@
+.page {
+  padding: 1.5rem;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.filterCard {
+  margin-bottom: 1rem;
+}
+
+.tableCard {
+  margin-bottom: 2rem;
+}
+
+.actions > button {
+  margin-right: 0.5rem;
+}
+
+.header{
+  background: linear-gradient(135deg,#ea580c 0%, #c2410c 100%);
+  padding: 18px 20px;
+  border-radius: 10px;
+}
+.header h1{
+  margin:0;color:#fff
+}
+
+.filterCard, .tableCard {
+  border-radius: 10px;
+  box-shadow: 0 8px 30px rgba(16,24,40,0.06);
+  border: 1px solid #fde2c7;
+}
+
+.tableCard table thead th {
+  background: transparent;
+  color: #000 !important;
+  font-weight: 700;
+}
+
+.statusBadge{
+  display:inline-block;padding:6px 10px;border-radius:999px;font-weight:700;font-size:0.9rem;color:#fff;
+}
+.status-agendado{background:#ea580c}
+.status-finalizado{background:#16a34a}
+.status-cancelado{background:#ef4444}
+.status-outro{background:#6b7280}
+
+.actions > button{margin-left:6px}
+
+.tableCard table tbody tr td {
+  vertical-align: middle;
+}
+
+.tableCard table tbody tr:hover {
+  background: rgba(250, 224, 210, 0.4);
+}
+
+.actions > button {
+  margin-right: 0.5rem;
+  border-radius: 6px;
+}
+
+.btn-primary, .btn-success, .btn-outline-primary, .btn-outline-danger {
+  border-radius: 8px;
+}
+
+.btn-success {
+  background: #ea580c;
+  border-color: #ea580c;
+}
+
+.btnNew {
+  background: #2563eb !important;
+  border-color: #2563eb !important;
+  color: white !important;
+}
+
+.btn-outline-primary {
+  color: #ea580c;
+  border-color: #ea580c;
+}
+
+.btn-outline-primary:hover {
+  background: #ea580c;
+  color: white;
+}
+
+.text-muted small {
+  color: #8b5e3c !important;
+}

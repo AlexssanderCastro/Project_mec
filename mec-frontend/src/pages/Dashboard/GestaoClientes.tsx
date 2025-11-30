@@ -11,18 +11,15 @@ const GestaoClientes: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize] = useState(10);
   const [totalPages, setTotalPages] = useState(1);
   const searchTimer = useRef<number | null>(null);
 
   useEffect(() => {
-    // initial load
     doSearch('');
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
-    // compute pagination for current clients
     const list = [...clientes];
     const total = list.length;
     const pages = Math.max(1, Math.ceil(total / pageSize));

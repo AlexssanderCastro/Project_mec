@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Row, Col, Card, Badge, Form, Button, Modal, Spinner } from 'react-bootstrap';
+import { Row, Col, Card, Form, Button, Modal, Spinner } from 'react-bootstrap';
 import { useAuth } from '../../contexts/AuthContext';
 import styles from './MeusServicos.module.css';
 import GestaoOrdens from '../Dashboard/GestaoOrdens';
@@ -47,7 +47,6 @@ const MeusServicos: React.FC = () => {
 
   const filtered = useMemo(() => {
     const isFilled = (s: OrdemServicoResponse) => {
-      // Consider an order "filled" if it has vehicle info, an orçamento, or some visible data
       if (s.orcamentoId) return true;
       if (s.veiculo && (s.veiculo.placa || s.veiculo.id)) return true;
       if (s.observacoes && String(s.observacoes).trim().length > 0) return true;
@@ -56,7 +55,6 @@ const MeusServicos: React.FC = () => {
     };
 
     let arr = servicos.slice();
-    // hide CRIADA orders from clients unless they are filled; managers still see all
     if (!auth.hasRole('GERENTE')) {
       arr = arr.filter(s => !(String(s.status) === 'CRIADA' && !isFilled(s)));
     }
@@ -103,7 +101,6 @@ const MeusServicos: React.FC = () => {
     setActionLoading(true);
     try {
       await ordemService.aprovarEIniciar(selected.id);
-      // refresh list
       const data = await ordemService.listarMinhas();
       setServicos(data || []);
       setModalOpen(false);
@@ -140,8 +137,6 @@ const MeusServicos: React.FC = () => {
         </h1>
         <p className={styles.subtitle}>Acompanhe o status dos seus serviços</p>
       </div>
-
-      {/* Resumo removido para visão do cliente conforme solicitado */}
 
       <Row className="align-items-center mb-3">
         <Col md={4} className="mb-2">

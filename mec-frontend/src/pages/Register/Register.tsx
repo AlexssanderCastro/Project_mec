@@ -65,8 +65,9 @@ const Register: React.FC = () => {
       if (errors[name]) {
         setFieldErrors({ ...fieldErrors, [name]: errors[name] });
       } else {
-        const { [name]: removed, ...rest } = fieldErrors;
-        setFieldErrors(rest);
+        const copy = { ...fieldErrors };
+        delete copy[name as string];
+        setFieldErrors(copy);
       }
     }
     
@@ -75,8 +76,9 @@ const Register: React.FC = () => {
       if (confirmErrors.confirmPassword) {
         setFieldErrors({ ...fieldErrors, confirmPassword: confirmErrors.confirmPassword });
       } else {
-        const { confirmPassword, ...rest } = fieldErrors;
-        setFieldErrors(rest);
+        const copy = { ...fieldErrors };
+        delete copy.confirmPassword;
+        setFieldErrors(copy);
       }
     }
   };
@@ -116,7 +118,6 @@ const Register: React.FC = () => {
         email: formData.email,
         telefone: formData.telefone,
       });
-      // After successful registration, redirect to login instead of creating a session
       navigate('/login');
     } catch (err: any) {
       setError(err.response?.data?.message || 'Erro ao criar conta. Tente novamente.');

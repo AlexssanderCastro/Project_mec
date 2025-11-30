@@ -94,11 +94,10 @@ public class ProdutoService {
     @Transactional
     public void excluirProduto(Long id) {
         Produto produto = buscarPorId(id);
-        // check if product is used in any orçamento items
         if (itemOrcamentoRepository.existsByProduto_Id(id)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Não é possível excluir o produto: ele está associado a um orçamento/ordens de serviço");
         }
-        // perform hard delete
+        
         produtoRepository.delete(produto);
     }
     

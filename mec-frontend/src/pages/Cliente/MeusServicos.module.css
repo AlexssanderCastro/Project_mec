@@ -190,7 +190,6 @@
   }
 }
 
-/* Status pill used in lists and modal */
 .statusPill {
   display: inline-block;
   color: #ffffff;
@@ -200,7 +199,6 @@
   font-size: 0.85rem;
 }
 
-/* Modal / Orçamento styles */
 .modalBody {
   max-height: 60vh;
   overflow: auto;

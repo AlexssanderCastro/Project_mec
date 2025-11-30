@@ -19,8 +19,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.mec.mec_backend.dto.VeiculoRequest;
 import com.mec.mec_backend.dto.VeiculoResponse;
-import com.mec.mec_backend.security.UserDetailsImpl;
-import com.mec.mec_backend.service.UsuarioService;
 import com.mec.mec_backend.service.VeiculoService;
 
 import lombok.RequiredArgsConstructor;
@@ -32,15 +30,11 @@ import lombok.RequiredArgsConstructor;
 public class VeiculoController {
     
     private final VeiculoService veiculoService;
-    private final UsuarioService usuarioService;
     
     @GetMapping("/meus")
     @PreAuthorize("hasRole('CLIENTE')")
     public ResponseEntity<List<VeiculoResponse>> listarMeusVeiculos(Authentication authentication) {
-        UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
-        return ResponseEntity.ok(veiculoService.listarMeusVeiculos(
-            usuarioService.buscarPorUsername(userDetails.getUsername())
-        ));
+        return ResponseEntity.ok(veiculoService.listarMeusVeiculosParaUsuarioAtual());
     }
     
     @GetMapping
@@ -66,12 +60,7 @@ public class VeiculoController {
     public ResponseEntity<VeiculoResponse> cadastrarVeiculo(
             @RequestBody VeiculoRequest request,
             Authentication authentication) {
-        
-        UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
-        return ResponseEntity.ok(veiculoService.cadastrarVeiculo(
-            request, 
-            usuarioService.buscarPorUsername(userDetails.getUsername())
-        ));
+        return ResponseEntity.ok(veiculoService.cadastrarVeiculoParaUsuarioAtual(request));
     }
     
     @PutMapping("/{id}")
@@ -80,13 +69,7 @@ public class VeiculoController {
             @PathVariable Long id,
             @RequestBody VeiculoRequest request,
             Authentication authentication) {
-        
-        UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
-        return ResponseEntity.ok(veiculoService.atualizarVeiculo(
-            id, 
-            request, 
-            usuarioService.buscarPorUsername(userDetails.getUsername())
-        ));
+        return ResponseEntity.ok(veiculoService.atualizarVeiculoParaUsuarioAtual(id, request));
     }
     
     @DeleteMapping("/{id}")

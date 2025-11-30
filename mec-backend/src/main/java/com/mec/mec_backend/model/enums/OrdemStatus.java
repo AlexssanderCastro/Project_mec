@@ -1,4 +1,4 @@
-package com.mec.mec_backend.model;
+package com.mec.mec_backend.model.enums;
 
 public enum OrdemStatus {
     CRIADA,

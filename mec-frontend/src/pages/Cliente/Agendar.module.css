@@ -1,0 +1,66 @@
+.wrapper{padding:20px;display:flex;justify-content:center}
+.card{width:100%;max-width:900px;background:#fff;border-radius:12px;box-shadow:0 5px 15px rgba(0,0,0,0.08);overflow:hidden;border:1px solid #e2e8f0}
+
+.header{padding:22px 28px;background:linear-gradient(135deg,#ea580c 0%, #c2410c 100%);color:#fff}
+.header h2{margin:0;font-size:20px}
+.subtitle{opacity:0.95;font-weight:300;margin-top:6px}
+
+.content{padding:20px}
+.step{margin-bottom:20px}
+.stepTitle{display:flex;align-items:center;margin-bottom:12px}
+.stepNumber{background-color:#ea580c;color:#fff;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-right:10px;font-size:14px}
+
+.serviceContainer{background-color:#f8fafc;border-radius:8px;padding:18px;margin-bottom:20px;border:1px solid #e2e8f0}
+.serviceSelect{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:6px;font-size:16px;background:#fff;color:#334155}
+.serviceSelect:focus{outline:none;border-color:#ea580c;box-shadow:0 0 0 3px rgba(234,88,12,0.08)}
+
+.calendarContainer{background-color:#f8fafc;border-radius:8px;padding:12px;margin-bottom:12px;border:1px solid #e2e8f0}
+.monthNavigation{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.monthYear{text-transform:capitalize;font-weight:600;color:#334155}
+.navBtn{background:none;border:none;font-size:18px;cursor:pointer;color:#ea580c;padding:6px 8px;border-radius:4px}
+.navBtn:hover{background:rgba(234,88,12,0.08)}
+.calendar{width:100%;border-collapse:collapse}
+.calendar th{padding:8px;text-align:center;color:#64748b;font-weight:500}
+.calendar td{padding:10px;text-align:center;border-radius:6px;vertical-align:top}
+
+.weekend{color:#94a3b8;cursor:not-allowed;background:#fff}
+
+.available{background:#fff;border:1px solid transparent;cursor:pointer}
+.available:hover{background:linear-gradient(180deg,#fff7ed,#fff7ed);border-color:#ffd8b5}
+
+.booked{background:#ef4444;color:#fff;cursor:not-allowed;border:1px solid #ef4444}
+
+.today{border:1px solid #ea580c}
+.selected{background:#ea580c;color:#fff}
+.disabled{background:#fff;border:1px solid transparent}
+.day{position:relative}
+.day .count{position:absolute;right:6px;bottom:6px;font-size:12px;color:#475569}
+
+.confirmation{background:#f8fafc;border-radius:8px;padding:18px;border:1px solid #e2e8f0}
+.appointmentDetails{margin-bottom:12px}
+.timeSlots{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px}
+.timeSlot{padding:12px;text-align:center;background:#f1f5f9;border-radius:6px;cursor:pointer;border:1px solid #e2e8f0;color:#334155}
+.timeSlot:hover:not(.booked){background:#ea580c;color:#fff;border-color:#ea580c}
+.timeSlot.selected{background:#ea580c;color:#fff;border-color:#ea580c}
+.timeSlot.booked{background:#ef4444;color:#fff;cursor:not-allowed;border-color:#ef4444}
+
+.formGroup{margin-bottom:12px}
+.formGroup label{display:block;margin-bottom:6px;color:#475569;font-weight:600}
+.formGroup input,.formGroup select{width:100%;padding:10px;border-radius:6px;border:1px solid #cbd5e1}
+
+.btn{padding:12px 24px;border:none;border-radius:6px;font-size:16px;cursor:pointer;font-weight:600}
+.btnPrimary{background:#ea580c;color:#fff}
+.btnPrimary:hover{background:#c2410c}
+.btnBlock{width:100%}
+
+.message{padding:15px;border-radius:6px;margin-top:12px;text-align:center}
+.message.success{background:#dcfce7;color:#166534;border:1px solid #bbf7d0}
+
+.detailItem{display:flex;margin-bottom:10px}
+.detailLabel{font-weight:600;width:120px;color:#475569}
+.backBtn{background:none;border:none;color:#fff;padding:6px 10px;cursor:pointer}
+
+@media (max-width:600px){
+	.timeSlots{grid-template-columns:repeat(auto-fill,minmax(80px,1fr))}
+ 	.calendar th,.calendar td{padding:6px}
+}

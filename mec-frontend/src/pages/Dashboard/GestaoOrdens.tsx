@@ -52,19 +52,16 @@ const GestaoOrdens: React.FC = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    // initialize default status filter: all active statuses except CANCELADA and FINALIZADA
     const defaultStatuses = ['CRIADA','EM_ANALISE','AGUARDANDO_CONFIRMACAO','EM_ANDAMENTO','EM_FINALIZACAO'];
     setStatusFilter(defaultStatuses);
     carregarOrdens();
     carregarClientes();
   }, []);
 
-  // when selected client changes, reload orders (if undefined -> fetch all)
   useEffect(() => {
-    // reset to first page when changing client
     setPage(1);
     carregarOrdens();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    
   }, [selectedClientId]);
 
   const carregarOrdens = async () => {
@@ -74,12 +71,10 @@ const GestaoOrdens: React.FC = () => {
       if (selectedClientId) {
         data = await ordemService.listarPorCliente(selectedClientId);
       } else {
-        // attempt to fetch all orders (backend may return array or paged object)
         data = await ordemService.listar();
       }
       const list = Array.isArray(data) ? data : (data.content ? data.content : []);
       setOrdens(list);
-      // initialize filtered view
       setPage(1);
     } catch (err: any) {
       console.error('Erro ao carregar ordens', err);
@@ -88,14 +83,12 @@ const GestaoOrdens: React.FC = () => {
     }
   };
 
-  // apply search, status filter, sort and pagination
   useEffect(() => {
     let list = [...ordens];
-    // status filter
     if (statusFilter && statusFilter.length > 0) {
       list = list.filter(o => statusFilter.includes((o.status ?? '').toString()));
     }
-    // search (numeroOrdem, cliente nome, veiculo placa)
+    
     if (search && search.trim().length > 0) {
       const q = search.trim().toLowerCase();
       list = list.filter(o => {
@@ -105,7 +98,7 @@ const GestaoOrdens: React.FC = () => {
         return numero.toLowerCase().includes(q) || cliente.toLowerCase().includes(q) || placa.toLowerCase().includes(q);
       });
     }
-    // sort
+    
     list.sort((a,b) => {
       const dir = sortDir === 'asc' ? 1 : -1;
       if (sortField === 'id') {
@@ -116,13 +109,13 @@ const GestaoOrdens: React.FC = () => {
         const nb = (b.cliente?.nome ?? '').toLowerCase();
         return na < nb ? -1 * dir : na > nb ? 1 * dir : 0;
       }
-      // createdAt
+      
       const da = a.createdAt ? new Date(a.createdAt).getTime() : 0;
       const db = b.createdAt ? new Date(b.createdAt).getTime() : 0;
       return (da - db) * dir;
     });
 
-    // pagination
+    
     const total = list.length;
     const pages = Math.max(1, Math.ceil(total / pageSize));
     setTotalPages(pages);
@@ -143,14 +136,12 @@ const GestaoOrdens: React.FC = () => {
 
   const handleClientSearchInput = (val: string) => {
     setSelectedClientName(val);
-    // clear selected client id while typing
     if (val.trim().length === 0) {
       setClientSuggestions([]);
       setClientSuggestionsOpen(false);
       setSelectedClientId(undefined);
       return;
     }
-    // debounce
     if (clientSearchTimer.current) window.clearTimeout(clientSearchTimer.current as any);
     clientSearchTimer.current = window.setTimeout(async () => {
       try {
@@ -219,7 +210,7 @@ const GestaoOrdens: React.FC = () => {
               )}
             </div>
 
-            {/* Status filter moved into table header as checkboxes */}
+            
 
             <div className="col-md-2">
               <label>Por página</label>
@@ -231,7 +222,7 @@ const GestaoOrdens: React.FC = () => {
               </select>
             </div>
 
-            {/* apply button removed - filters now apply immediately on change */}
+            
           </div>
         </Card.Body>
       </Card>
@@ -321,7 +312,7 @@ const GestaoOrdens: React.FC = () => {
             </div>
           )}
 
-          {/* Pagination controls */}
+          
           {!loading && ordens.length > 0 && (
             <div className="d-flex justify-content-between align-items-center mt-3">
               <div>Pagina {page} de {totalPages}</div>

@@ -8,12 +8,20 @@ import org.springframework.stereotype.Component;
 
 import com.mec.mec_backend.model.Cliente;
 import com.mec.mec_backend.model.Funcionario;
+import com.mec.mec_backend.model.Orcamento;
+import com.mec.mec_backend.model.OrdemServico;
+import com.mec.mec_backend.model.enums.OrdemStatus;
 import com.mec.mec_backend.model.Produto;
 import com.mec.mec_backend.model.Role;
 import com.mec.mec_backend.model.Usuario;
 import com.mec.mec_backend.model.Veiculo;
+import com.mec.mec_backend.model.enums.AgendamentoStatus;
+import com.mec.mec_backend.repository.AgendamentoRepository;
 import com.mec.mec_backend.repository.ClienteRepository;
 import com.mec.mec_backend.repository.FuncionarioRepository;
+import com.mec.mec_backend.repository.OrcamentoRepository;
+import com.mec.mec_backend.repository.OrdemHistoricoRepository;
+import com.mec.mec_backend.repository.OrdemServicoRepository;
 import com.mec.mec_backend.repository.ProdutoRepository;
 import com.mec.mec_backend.repository.UsuarioRepository;
 import com.mec.mec_backend.repository.VeiculoRepository;
@@ -29,12 +37,16 @@ public class DataInitializer implements CommandLineRunner {
     private final FuncionarioRepository funcionarioRepository;
     private final ProdutoRepository produtoRepository;
     private final VeiculoRepository veiculoRepository;
+    private final OrcamentoRepository orcamentoRepository;
+    private final OrdemServicoRepository ordemServicoRepository;
+    private final OrdemHistoricoRepository ordemHistoricoRepository;
+    private final AgendamentoRepository agendamentoRepository;
     private final PasswordEncoder passwordEncoder;
 
     @Override
     public void run(String... args) {
         if (usuarioRepository.count() == 0) {
-            // Criar usuário gerente
+            
             Usuario gerente = new Usuario();
             gerente.setUsername("gerente");
             gerente.setPassword(passwordEncoder.encode("gerente123"));
@@ -42,7 +54,7 @@ public class DataInitializer implements CommandLineRunner {
             gerente.setAtivo(true);
             Usuario savedGerente = usuarioRepository.save(gerente);
 
-            // Criar funcionário gerente
+            
             Funcionario funcGerente = new Funcionario();
             funcGerente.setUsuario(savedGerente);
             funcGerente.setNome("João Gerente");
@@ -50,7 +62,7 @@ public class DataInitializer implements CommandLineRunner {
             funcGerente.setTelefone("(11) 98888-8888");
             funcionarioRepository.save(funcGerente);
 
-            // Criar usuário mecânico
+            
             Usuario mecanico = new Usuario();
             mecanico.setUsername("mecanico");
             mecanico.setPassword(passwordEncoder.encode("mecanico123"));
@@ -58,7 +70,7 @@ public class DataInitializer implements CommandLineRunner {
             mecanico.setAtivo(true);
             Usuario savedMecanico = usuarioRepository.save(mecanico);
 
-            // Criar funcionário mecânico
+            
             Funcionario funcMecanico = new Funcionario();
             funcMecanico.setUsuario(savedMecanico);
             funcMecanico.setNome("Carlos Mecânico");
@@ -66,7 +78,7 @@ public class DataInitializer implements CommandLineRunner {
             funcMecanico.setTelefone("(11) 97777-7777");
             funcionarioRepository.save(funcMecanico);
 
-            // Criar usuário cliente
+            
             Usuario cliente = new Usuario();
             cliente.setUsername("cliente");
             cliente.setPassword(passwordEncoder.encode("cliente123"));
@@ -74,7 +86,7 @@ public class DataInitializer implements CommandLineRunner {
             cliente.setAtivo(true);
             Usuario savedCliente = usuarioRepository.save(cliente);
 
-            // Criar cliente
+            
             Cliente clienteReg = new Cliente();
             clienteReg.setUsuario(savedCliente);
             clienteReg.setNome("Maria Cliente");
@@ -197,6 +209,87 @@ public class DataInitializer implements CommandLineRunner {
 
                 System.out.println("===================================");
                 System.out.println("Veículos de exemplo criados: 3 veículos");
+                System.out.println("===================================");
+            }
+        }
+
+        // Criar orçamentos, ordens de serviço e agendamentos de exemplo para testes
+        if (orcamentoRepository.count() == 0 && produtoRepository.count() > 0 && clienteRepository.count() > 0) {
+            Cliente clienteEx = clienteRepository.findAll().stream().findFirst().orElse(null);
+            Veiculo veiculoEx = veiculoRepository.findAll().stream().findFirst().orElse(null);
+            if (clienteEx != null && veiculoEx != null) {
+                Orcamento orc = new Orcamento();
+                orc.setCliente(clienteEx);
+                orc.setVeiculo(veiculoEx);
+
+                // adicionar itens do orçamento a partir de produtos existentes
+                produtoRepository.findByCodigo("PAST-001").ifPresent(p -> {
+                    com.mec.mec_backend.model.ItemOrcamento it = new com.mec.mec_backend.model.ItemOrcamento();
+                    it.setProduto(p);
+                    it.setDescricao(p.getNome());
+                    it.setQuantidade(2);
+                    it.setValorUnitario(p.getPrecoAtual());
+                    it.setOrcamento(orc);
+                    orc.getItens().add(it);
+                });
+                produtoRepository.findByCodigo("OLEO-001").ifPresent(p -> {
+                    com.mec.mec_backend.model.ItemOrcamento it = new com.mec.mec_backend.model.ItemOrcamento();
+                    it.setProduto(p);
+                    it.setDescricao(p.getNome());
+                    it.setQuantidade(1);
+                    it.setValorUnitario(p.getPrecoAtual());
+                    it.setOrcamento(orc);
+                    orc.getItens().add(it);
+                });
+
+                orc.setMaoDeObra(new java.math.BigDecimal("120.00"));
+                Orcamento savedOrc = orcamentoRepository.save(orc);
+
+                // Criar ordem de serviço ligada ao orçamento
+                OrdemServico ordem = new OrdemServico();
+                ordem.setCliente(clienteEx);
+                ordem.setVeiculo(veiculoEx);
+                ordem.setOrcamento(savedOrc);
+                ordem.setStatus(OrdemStatus.CRIADA);
+                ordem.setObservacoes("Ordem criada automaticamente para testes");
+                OrdemServico savedOrdem = ordemServicoRepository.save(ordem);
+
+                // associar orcamento -> ordem e salvar novamente
+                savedOrc.setOrdemServico(savedOrdem);
+                orcamentoRepository.save(savedOrc);
+
+                // adicionar histórico
+                com.mec.mec_backend.model.OrdemHistorico hist = new com.mec.mec_backend.model.OrdemHistorico();
+                hist.setOrdemServico(savedOrdem);
+                hist.setAcao("CRIADA");
+                hist.setDetalhes("Ordem criada automaticamente");
+                hist.setUsuario("system");
+                hist.setCreatedAt(java.time.LocalDateTime.now());
+                ordemHistoricoRepository.save(hist);
+
+                System.out.println("===================================");
+                System.out.println("Ordem de serviço de exemplo criada: id=" + savedOrdem.getId());
+                System.out.println("Orçamento de exemplo criado: id=" + savedOrc.getId());
+                System.out.println("===================================");
+            }
+        }
+
+        if (agendamentoRepository.count() == 0 && clienteRepository.count() > 0 && veiculoRepository.count() > 0) {
+            Cliente c = clienteRepository.findAll().stream().findFirst().orElse(null);
+            Veiculo v = veiculoRepository.findAll().stream().findFirst().orElse(null);
+            if (c != null && v != null) {
+                java.time.LocalDateTime now = java.time.LocalDateTime.now();
+                for (int i = 1; i <= 3; i++) {
+                    com.mec.mec_backend.model.Agendamento ag = new com.mec.mec_backend.model.Agendamento();
+                    ag.setCliente(c);
+                    ag.setVeiculo(v);
+                    ag.setTipoServico(i == 1 ? "Troca de Óleo" : (i == 2 ? "Alinhamento" : "Freios"));
+                    ag.setDataAgendada(now.plusDays(i));
+                    ag.setStatus(AgendamentoStatus.AGENDADO);
+                    agendamentoRepository.save(ag);
+                }
+                System.out.println("===================================");
+                System.out.println("3 Agendamentos de exemplo criados para o cliente: " + c.getNome());
                 System.out.println("===================================");
             }
         }

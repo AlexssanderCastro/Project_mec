@@ -43,7 +43,6 @@ public class AuthService {
         Usuario usuario = usuarioRepository.findByUsername(userDetails.getUsername())
             .orElseThrow(() -> new RuntimeException("Usuário não encontrado"));
 
-        // Buscar dados pessoais de Cliente ou Funcionario
         String nome;
         String email;
         String telefone;
@@ -71,7 +70,7 @@ public class AuthService {
             throw new RuntimeException("Username já está em uso!");
         }
 
-        // Criar usuario
+        
         Usuario usuario = new Usuario();
         usuario.setUsername(request.getUsername());
         usuario.setPassword(passwordEncoder.encode(request.getPassword()));
@@ -79,7 +78,7 @@ public class AuthService {
         usuario.setAtivo(true);
         Usuario savedUsuario = usuarioRepository.save(usuario);
 
-        // Criar cliente
+        
         Cliente cliente = new Cliente();
         cliente.setUsuario(savedUsuario);
         cliente.setNome(request.getNome());

@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.mec.mec_backend.model.enums.OrdemStatus;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;

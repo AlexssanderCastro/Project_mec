@@ -6,7 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import com.mec.mec_backend.model.OrdemServico;
-import com.mec.mec_backend.model.OrdemStatus;
+import com.mec.mec_backend.model.enums.OrdemStatus;
 
 @Repository
 public interface OrdemServicoRepository extends JpaRepository<OrdemServico, Long> {

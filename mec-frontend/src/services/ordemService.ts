@@ -5,6 +5,12 @@ export interface OrdemServicoResponse {
   cliente?: any;
   veiculo?: any;
   status?: string;
+  numeroOrdem?: string;
+  orcamentoId?: number;
+  dataInicio?: string;
+  dataConclusao?: string;
+  valorTotal?: number;
+  observacoes?: string;
   createdAt?: string;
   updatedAt?: string;
 }

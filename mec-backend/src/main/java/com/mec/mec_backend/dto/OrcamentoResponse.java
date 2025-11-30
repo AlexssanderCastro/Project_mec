@@ -38,7 +38,6 @@ public class OrcamentoResponse {
         r.setImpostos(o.getImpostos());
         r.setValorTotal(o.getValorTotal());
         r.setDiagnostico(o.getDiagnostico());
-        // derive a simple status for the orçamento based on submittedAt / approvedAt
         if (o.getApprovedAt() != null) {
             r.setStatus("APROVADO");
         } else if (o.getSubmittedAt() != null) {

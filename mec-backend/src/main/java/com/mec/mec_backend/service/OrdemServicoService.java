@@ -12,24 +12,68 @@ import org.springframework.transaction.annotation.Transactional;
 import com.mec.mec_backend.dto.OrdemServicoRequest;
 import com.mec.mec_backend.dto.OrdemServicoResponse;
 import com.mec.mec_backend.model.Cliente;
+import com.mec.mec_backend.model.Orcamento;
+import com.mec.mec_backend.model.OrdemHistorico;
 import com.mec.mec_backend.model.OrdemServico;
-import com.mec.mec_backend.model.OrdemStatus;
+import com.mec.mec_backend.model.Usuario;
 import com.mec.mec_backend.model.Veiculo;
+import com.mec.mec_backend.model.enums.OrdemStatus;
 import com.mec.mec_backend.repository.ClienteRepository;
+import com.mec.mec_backend.repository.OrcamentoRepository;
+import com.mec.mec_backend.repository.OrdemHistoricoRepository;
 import com.mec.mec_backend.repository.OrdemServicoRepository;
+import com.mec.mec_backend.repository.UsuarioRepository;
 import com.mec.mec_backend.repository.VeiculoRepository;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class OrdemServicoService {
 
     private final OrdemServicoRepository ordemServicoRepository;
     private final ClienteRepository clienteRepository;
     private final VeiculoRepository veiculoRepository;
-    private final com.mec.mec_backend.repository.OrcamentoRepository orcamentoRepository;
-    private final com.mec.mec_backend.repository.OrdemHistoricoRepository ordemHistoricoRepository;
+    private final UsuarioRepository usuarioRepository;
+    private final OrcamentoRepository orcamentoRepository;
+    private final OrdemHistoricoRepository ordemHistoricoRepository;
+
+    public java.util.List<OrdemServicoResponse> listarMinhasParaUsuario() {
+        try {
+            Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+            if (auth == null) return java.util.List.of();
+            Object principal = auth.getPrincipal();
+            String username = null;
+            if (principal instanceof com.mec.mec_backend.security.UserDetailsImpl ud) {
+                username = ud.getUsername();
+            }
+            if (username == null) return java.util.List.of();
+            Usuario u = usuarioRepository.findByUsername(username).orElse(null);
+            if (u == null) return java.util.List.of();
+            if (u.getRole() == com.mec.mec_backend.model.Role.GERENTE) {
+                return listarTodos();
+            }
+            var clienteOpt = clienteRepository.findByUsuario(u);
+            if (clienteOpt.isEmpty()) return java.util.List.of();
+            var cliente = clienteOpt.get();
+            var list = listarPorCliente(cliente.getId());
+            var filtered = list.stream().filter(s -> {
+                boolean keep = s.getStatus() != OrdemStatus.CRIADA;
+                try {
+                    log.info("[ordens/minhas] Order {} status={} veiculo={} orcamentoId={} observacoesPresent={} valorTotalPresent={} -> keep={}",
+                            s.getId(), s.getStatus(), s.getVeiculo() != null ? s.getVeiculo().getId() : null,
+                            s.getOrcamentoId(), s.getObservacoes() != null && !s.getObservacoes().trim().isEmpty(), s.getValorTotal() != null, keep);
+                } catch (Exception e) {
+                }
+                return keep;
+            }).collect(java.util.stream.Collectors.toList());
+            return filtered;
+        } catch (Exception e) {
+            return java.util.List.of();
+        }
+    }
 
     public OrdemServicoResponse buscarPorId(Long id) {
         OrdemServico ordem = ordemServicoRepository.findById(id)
@@ -129,24 +173,23 @@ public class OrdemServicoService {
                 .toList();
     }
 
-    public java.util.List<com.mec.mec_backend.model.OrdemHistorico> listarHistorico(Long ordemId) {
+    public java.util.List<OrdemHistorico> listarHistorico(Long ordemId) {
         return ordemHistoricoRepository.findByOrdemServico_IdOrderByCreatedAtAsc(ordemId);
     }
 
     @PreAuthorize("hasRole('GERENTE') or @permissionService.isOrdemOwner(#ordemId)")
     @Transactional
-    public com.mec.mec_backend.model.OrdemHistorico adicionarHistorico(Long ordemId, String acao, String detalhes) {
+    public OrdemHistorico adicionarHistorico(Long ordemId, String acao, String detalhes) {
         OrdemServico ordem = ordemServicoRepository.findById(ordemId)
                 .orElseThrow(() -> new RuntimeException("Ordem de serviço não encontrada"));
-
-        com.mec.mec_backend.model.OrdemHistorico h = new com.mec.mec_backend.model.OrdemHistorico();
+        OrdemHistorico h = new OrdemHistorico();
         h.setOrdemServico(ordem);
         h.setAcao(acao);
         h.setDetalhes(detalhes);
         h.setUsuario(getCurrentUser());
         h.setCreatedAt(java.time.LocalDateTime.now());
 
-        com.mec.mec_backend.model.OrdemHistorico saved = ordemHistoricoRepository.save(h);
+        OrdemHistorico saved = ordemHistoricoRepository.save(h);
         return saved;
     }
 
@@ -170,32 +213,27 @@ public class OrdemServicoService {
         ordem.setDataInicio(payload.getDataInicio());
         ordem.setDataConclusao(payload.getDataConclusao());
         
-        com.mec.mec_backend.model.Orcamento orcamento = new com.mec.mec_backend.model.Orcamento();
+        Orcamento orcamento = new Orcamento();
         orcamento.setCliente(cliente);
         orcamento.setVeiculo(veiculo);
-        com.mec.mec_backend.model.Orcamento savedOrcamento = orcamentoRepository.save(orcamento);
+        Orcamento savedOrcamento = orcamentoRepository.save(orcamento);
 
         
         ordem.setOrcamento(savedOrcamento);
-        
-        // create as CRIADA (draft). It can be edited while in CRIADA.
         ordem.setStatus(OrdemStatus.CRIADA);
 
-        
         ordem.setCreatedBy(getCurrentUser());
         OrdemServico saved = ordemServicoRepository.save(ordem);
         
         savedOrcamento.setOrdemServico(saved);
         orcamentoRepository.save(savedOrcamento);
 
-        // generate a formatted order number based on the ID if not provided
         if (saved.getNumeroOrdem() == null || saved.getNumeroOrdem().isBlank()) {
             String generated = String.format("%09d", saved.getId());
             saved.setNumeroOrdem(generated);
             ordemServicoRepository.save(saved);
         }
-
-        // add history entry for creation
+        
         com.mec.mec_backend.model.OrdemHistorico h = new com.mec.mec_backend.model.OrdemHistorico();
         h.setOrdemServico(saved);
         h.setAcao("CRIADA");
@@ -265,10 +303,10 @@ public class OrdemServicoService {
             return OrdemServicoResponse.fromEntity(ordem);
         }
 
-        com.mec.mec_backend.model.Orcamento orcamento = new com.mec.mec_backend.model.Orcamento();
+        Orcamento orcamento = new Orcamento();
         orcamento.setCliente(ordem.getCliente());
         orcamento.setVeiculo(ordem.getVeiculo());
-        com.mec.mec_backend.model.Orcamento savedOrc = orcamentoRepository.save(orcamento);
+        Orcamento savedOrc = orcamentoRepository.save(orcamento);
 
         ordem.setOrcamento(savedOrc);
         OrdemServico saved = ordemServicoRepository.save(ordem);
@@ -293,7 +331,6 @@ public class OrdemServicoService {
         ordem.setUpdatedBy(getCurrentUser());
         OrdemServico saved = ordemServicoRepository.save(ordem);
 
-        // add history entry
         com.mec.mec_backend.model.OrdemHistorico h = new com.mec.mec_backend.model.OrdemHistorico();
         h.setOrdemServico(saved);
         h.setAcao("SUBMETIDO_PARA_ANALISE");

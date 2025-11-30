@@ -11,7 +11,7 @@ import {
   Badge,
   Modal,
   Alert,
-  Pagination,
+  
   Dropdown,
   ButtonGroup,
   Toast,
@@ -187,10 +187,8 @@ const GestaoProdutos: React.FC = () => {
     } catch (err: any) {
       const sanitizeBackendString = (s: string) => {
         if (!s) return s;
-        // if contains quoted message, return inside quotes
         const quoteMatch = s.match(/"([^"]+)"/);
         if (quoteMatch && quoteMatch[1]) return quoteMatch[1].trim();
-        // otherwise remove leading status e.g. '409 CONFLICT '
         const afterStatus = s.replace(/^\s*\d+\s+\w+\s*/,'').trim();
         return afterStatus || s;
       };
@@ -200,7 +198,6 @@ const GestaoProdutos: React.FC = () => {
           const resp = e?.response?.data;
           if (!resp) return e?.message || 'Erro ao excluir produto';
           if (typeof resp === 'string') return sanitizeBackendString(resp);
-          // prefer explicit message
           if (resp.message && String(resp.message).trim().length > 0) return sanitizeBackendString(String(resp.message));
           if (resp.detail && String(resp.detail).trim().length > 0) return sanitizeBackendString(String(resp.detail));
           if (resp.error && String(resp.error).toLowerCase() !== 'conflict') return sanitizeBackendString(String(resp.error));
@@ -211,7 +208,7 @@ const GestaoProdutos: React.FC = () => {
             if (typeof v === 'string' && v.trim().length > 0) return sanitizeBackendString(v);
           }
           return 'Erro ao excluir produto';
-        } catch (_ex) {
+        } catch {
           return e?.message || 'Erro ao excluir produto';
         }
       };

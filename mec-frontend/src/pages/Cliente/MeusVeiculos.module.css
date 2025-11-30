@@ -14,7 +14,7 @@
 }
 
 .title {
-  color: #2c3e50;
+  color: var(--header-gray);
   font-size: 2rem;
   font-weight: 600;
   margin: 0;
@@ -70,7 +70,7 @@
 }
 
 .veiculoTitulo {
-  color: #2c3e50;
+  color: var(--header-gray);
   font-size: 1.25rem;
   font-weight: 600;
   margin: 0;

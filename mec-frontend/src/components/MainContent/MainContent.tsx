@@ -1,5 +1,6 @@
 import React from 'react';
 import { Container, Row, Col, Button, Card, Image } from 'react-bootstrap';
+import { Link } from 'react-router-dom';
 import styles from './MainContent.module.css';
 import ramHomeImage from '../../assets/images/RAM-home.png';
 
@@ -10,7 +11,7 @@ const MainContent: React.FC = () => {
         <Container>
           <h2>Seu carro em boas mãos</h2>
           <p>Oferecemos serviços mecânicos de qualidade com profissionais especializados e equipamentos de última geração. Cuidamos do seu veículo como se fosse nosso.</p>
-          <Button href="#" className={styles.btnAgendar}><i className="fas fa-calendar-check"></i> Agendar Serviço</Button>
+          <Button as={Link} to="/agendar" className={styles.btnAgendar}><i className="fas fa-calendar-check"></i> Agendar Serviço</Button>
           <Button href="#contact" className={styles.btnAgendar} style={{ backgroundColor: 'var(--secondary-color)', border: '2px solid var(--primary-color)' }}><i className="fas fa-phone"></i> Fale Conosco</Button>
         </Container>
       </section>

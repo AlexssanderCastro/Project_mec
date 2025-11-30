@@ -1,4 +1,3 @@
-/* Minimal styles for Gestão de Clientes page */
 .gestaoClientesPage {
   padding: 1rem 1.5rem;
 }
@@ -11,5 +10,4 @@
 .title { font-size: 1.5rem; }
 .subtitle { color: #666; margin: 0; }
 .filterCard { margin-bottom: 1rem; }
-.tableCard { }
 .table { min-width: 800px; }

@@ -30,7 +30,7 @@ public class ClienteService {
             throw new RuntimeException("Username já está em uso!");
         }
 
-        // Criar usuario
+        
         Usuario usuario = new Usuario();
         usuario.setUsername(request.getUsername());
         usuario.setPassword(passwordEncoder.encode(request.getPassword()));
@@ -38,7 +38,7 @@ public class ClienteService {
         usuario.setAtivo(true);
         Usuario savedUsuario = usuarioRepository.save(usuario);
 
-        // Criar cliente
+        
         Cliente cliente = new Cliente();
         cliente.setUsuario(savedUsuario);
         cliente.setNome(request.getNome());
@@ -73,7 +73,7 @@ public class ClienteService {
 
         Usuario usuario = cliente.getUsuario();
 
-        // Atualizar username
+        
         if (request.getUsername() != null && !request.getUsername().equals(usuario.getUsername())) {
             if (usuarioRepository.existsByUsername(request.getUsername())) {
                 throw new RuntimeException("Username já está em uso!");
@@ -81,14 +81,14 @@ public class ClienteService {
             usuario.setUsername(request.getUsername());
         }
 
-        // Atualizar senha
+        
         if (request.getPassword() != null && !request.getPassword().isBlank()) {
             usuario.setPassword(passwordEncoder.encode(request.getPassword()));
         }
 
         usuarioRepository.save(usuario);
 
-        // Atualizar dados do cliente
+        
         cliente.setNome(request.getNome());
         cliente.setEmail(request.getEmail());
         cliente.setTelefone(request.getTelefone());

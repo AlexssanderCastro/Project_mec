@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 import com.mec.mec_backend.model.OrdemServico;
-import com.mec.mec_backend.model.OrdemStatus;
+import com.mec.mec_backend.model.enums.OrdemStatus;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

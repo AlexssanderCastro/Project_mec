@@ -21,15 +21,6 @@
   margin: 0;
 }
 
-/* Info Card */
-.infoCard {
-  border: none;
-  border-radius: 15px;
-  background: white;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  height: 100%;
-}
-
 .avatar {
   width: 120px;
   height: 120px;
@@ -93,7 +84,15 @@
   font-size: 0.95rem;
 }
 
-/* Form Card */
+.infoCard {
+  border: none;
+  border-radius: 15px;
+  background: white;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  height: 100%;
+}
+
+
 .formCard {
   border: none;
   border-radius: 15px;

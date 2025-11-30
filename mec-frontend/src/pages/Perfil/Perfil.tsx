@@ -79,8 +79,9 @@ const Perfil: React.FC = () => {
       if (errors[name]) {
         setFieldErrors({ ...fieldErrors, [name]: errors[name] });
       } else {
-        const { [name]: removed, ...rest } = fieldErrors;
-        setFieldErrors(rest);
+        const copy = { ...fieldErrors };
+        delete copy[name as string];
+        setFieldErrors(copy);
       }
     }
     
@@ -89,8 +90,9 @@ const Perfil: React.FC = () => {
       if (confirmErrors.confirmarSenha) {
         setFieldErrors({ ...fieldErrors, confirmarSenha: confirmErrors.confirmarSenha });
       } else {
-        const { confirmarSenha, ...rest } = fieldErrors;
-        setFieldErrors(rest);
+        const copy = { ...fieldErrors };
+        delete copy.confirmarSenha;
+        setFieldErrors(copy);
       }
     }
   };

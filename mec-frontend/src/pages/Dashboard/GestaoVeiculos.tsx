@@ -10,7 +10,7 @@ import {
   InputGroup,
   Badge,
   Modal,
-  Pagination,
+  
   Toast,
   ToastContainer
 } from 'react-bootstrap';
@@ -257,7 +257,7 @@ const GestaoVeiculos: React.FC = () => {
             if (typeof v === 'string' && v.trim().length > 0) return sanitizeBackendString(v);
           }
           return 'Erro ao excluir veículo';
-        } catch (_ex) {
+        } catch {
           return e?.message || 'Erro ao excluir veículo';
         }
       };

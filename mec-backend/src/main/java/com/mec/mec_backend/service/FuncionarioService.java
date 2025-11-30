@@ -34,7 +34,7 @@ public class FuncionarioService {
             throw new RuntimeException("Use o endpoint de registro público para clientes!");
         }
 
-        // Criar usuario
+        
         Usuario usuario = new Usuario();
         usuario.setUsername(request.getUsername());
         usuario.setPassword(passwordEncoder.encode(request.getPassword()));
@@ -42,7 +42,7 @@ public class FuncionarioService {
         usuario.setAtivo(true);
         Usuario savedUsuario = usuarioRepository.save(usuario);
 
-        // Criar funcionario
+        
         Funcionario funcionario = new Funcionario();
         funcionario.setUsuario(savedUsuario);
         funcionario.setNome(request.getNome());
@@ -66,7 +66,7 @@ public class FuncionarioService {
 
         Usuario usuario = funcionario.getUsuario();
 
-        // Atualizar username
+        
         if (request.getUsername() != null && !request.getUsername().equals(usuario.getUsername())) {
             if (usuarioRepository.existsByUsername(request.getUsername())) {
                 throw new RuntimeException("Username já está em uso!");
@@ -74,7 +74,7 @@ public class FuncionarioService {
             usuario.setUsername(request.getUsername());
         }
 
-        // Atualizar role
+        
         if (request.getRole() != null) {
             if (request.getRole() == Role.CLIENTE) {
                 throw new RuntimeException("Não é permitido alterar para role CLIENTE através deste endpoint");
@@ -82,14 +82,14 @@ public class FuncionarioService {
             usuario.setRole(request.getRole());
         }
 
-        // Atualizar senha
+        
         if (request.getPassword() != null && !request.getPassword().isBlank()) {
             usuario.setPassword(passwordEncoder.encode(request.getPassword()));
         }
 
         usuarioRepository.save(usuario);
 
-        // Atualizar dados do funcionario
+        
         funcionario.setNome(request.getNome());
         funcionario.setEmail(request.getEmail());
         funcionario.setTelefone(request.getTelefone());

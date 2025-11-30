@@ -19,7 +19,6 @@
   margin: 0;
 }
 
-/* Stats Cards */
 .statsCard {
   border: none;
   border-radius: 15px;
@@ -60,7 +59,6 @@
   margin: 0;
 }
 
-/* Chart Cards */
 .chartCard {
   border: none;
   border-radius: 15px;
@@ -87,7 +85,28 @@
   border-radius: 10px;
 }
 
-/* Table Card */
+.statsCard {
+  border: none;
+  border-radius: 15px;
+  background: white;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s, box-shadow 0.3s;
+  height: 100%;
+}
+
+.statsCard:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 4px 16px rgba(102, 126, 234, 0.2);
+}
+
+.chartCard {
+  border: none;
+  border-radius: 15px;
+  background: white;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  height: 100%;
+}
+
 .tableCard {
   border: none;
   border-radius: 15px;
@@ -95,29 +114,7 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
-.cardTitle {
-  color: #333;
-  font-weight: 600;
-  margin-bottom: 1.5rem;
-  display: flex;
-  align-items: center;
-}
-
-.emptyState {
-  padding: 4rem 2rem;
-  text-align: center;
-  background: #f8f9fa;
-  border-radius: 10px;
-}
-
-.card {
-  border: none;
-  border-radius: 15px;
-  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
-  transition: transform 0.3s, box-shadow 0.3s;
-}
-
-.card:hover {
+.tableCard:hover {
   transform: translateY(-5px);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
 }

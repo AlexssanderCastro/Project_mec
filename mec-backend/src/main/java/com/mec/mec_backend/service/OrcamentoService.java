@@ -18,8 +18,8 @@ import com.mec.mec_backend.dto.OrcamentoResponse;
 import com.mec.mec_backend.model.ItemOrcamento;
 import com.mec.mec_backend.model.Orcamento;
 import com.mec.mec_backend.model.OrdemServico;
-import com.mec.mec_backend.model.OrdemStatus;
 import com.mec.mec_backend.model.Produto;
+import com.mec.mec_backend.model.enums.OrdemStatus;
 import com.mec.mec_backend.repository.ItemOrcamentoRepository;
 import com.mec.mec_backend.repository.OrcamentoRepository;
 import com.mec.mec_backend.repository.OrdemServicoRepository;
@@ -75,7 +75,6 @@ public class OrcamentoService {
 
         for (ItemOrcamento rem : toRemove) {
             itemOrcamentoRepository.delete(rem);
-            // also remove from the in-memory collection to avoid Hibernate trying to merge a deleted instance
             orc.getItens().remove(rem);
         }
 
@@ -209,7 +208,6 @@ public class OrcamentoService {
         }
 
         itemOrcamentoRepository.delete(item);
-        // remove from parent collection to prevent deleted instance from being merged
         orc.getItens().remove(item);
 
         orc.recalcularTotais();
@@ -228,11 +226,10 @@ public class OrcamentoService {
         @PreAuthorize("hasRole('GERENTE')")
         public OrcamentoResponse submitOrcamento(Long orcamentoId, List<ItemOrcamentoRequest> itemsPayload,
             BigDecimal maoDeObra, BigDecimal impostos, String diagnostico) {
-        // if items payload provided, use updateOrcamento to synchronize items and fields
         if (itemsPayload != null) {
             updateOrcamento(orcamentoId, itemsPayload, maoDeObra, impostos, diagnostico);
         } else if (maoDeObra != null || impostos != null || diagnostico != null) {
-            // only scalar fields provided: update them directly
+            
             Orcamento tmp = orcamentoRepository.findById(orcamentoId)
                     .orElseThrow(() -> new RuntimeException("Orçamento não encontrado"));
             OrdemServico ordemTmp = tmp.getOrdemServico();
@@ -262,7 +259,6 @@ public class OrcamentoService {
         ordem.setStatus(OrdemStatus.AGUARDANDO_CONFIRMACAO);
         ordemServicoRepository.save(ordem);
 
-        // add history entry for orçamento submission
         com.mec.mec_backend.model.OrdemHistorico h = new com.mec.mec_backend.model.OrdemHistorico();
         h.setOrdemServico(ordem);
         h.setAcao("ORCAMENTO_SUBMETIDO_PARA_CONFIRMACAO");
