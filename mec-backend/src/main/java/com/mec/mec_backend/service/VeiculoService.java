@@ -34,7 +34,7 @@ public class VeiculoService {
     private final VeiculoRepository veiculoRepository;
     private final ClienteRepository clienteRepository;
     private final OrdemServicoRepository ordemServicoRepository;
-    private final com.mec.mec_backend.service.UsuarioService usuarioService;
+    private final UsuarioService usuarioService;
     
     public List<VeiculoResponse> listarMeusVeiculos(Usuario usuario) {
         if (usuario.getCliente() == null) {
