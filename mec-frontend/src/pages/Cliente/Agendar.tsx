@@ -122,12 +122,14 @@ const Agendar: React.FC = () => {
       } else {
         await agendamentoService.criar(payload);
       }
-      setMessage('Agendamento criado com sucesso');
+      // redirect manager to manager list, client to their own agendamentos, and show a toast
       loadAvailabilityForMonth(current);
-      if (isManager) {
+      if (isManager || user?.role === 'GERENTE') {
         navigate('/agendamentos', { state: { success: 'Agendamento criado com sucesso' } });
-        return;
+      } else {
+        navigate('/meus-agendamentos', { state: { success: 'Agendamento criado com sucesso' } });
       }
+      return;
     } catch (err: any) {
       setMessage(err?.response?.data?.message || 'Erro ao criar agendamento');
     } finally { setLoading(false); }

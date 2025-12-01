@@ -8,6 +8,7 @@ import { clienteService } from '../../services/clienteService';
 import type { OrdemServicoResponse } from '../../services/ordemService';
 import type { ClienteResponse } from '../../services/clienteService';
 import { useNavigate } from 'react-router-dom';
+import { getOrderStatusLabel } from '../../utils/orderStatus';
 
 const GestaoOrdens: React.FC = () => {
   const getStatusVariant = (status?: string) => {
@@ -40,6 +41,7 @@ const GestaoOrdens: React.FC = () => {
   const [sortDir, setSortDir] = useState<'asc'|'desc'>('desc');
   const [statusFilter, setStatusFilter] = useState<string[]>([]);
   const [statusMenuOpen, setStatusMenuOpen] = useState(false);
+  const statusRef = React.useRef<HTMLDivElement | null>(null);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [totalPages, setTotalPages] = useState(1);
@@ -63,6 +65,22 @@ const GestaoOrdens: React.FC = () => {
     carregarOrdens();
     
   }, [selectedClientId]);
+
+  // Close the status menu when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (statusRef.current && !statusRef.current.contains(e.target as Node)) {
+        setStatusMenuOpen(false);
+      }
+    };
+
+    if (statusMenuOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [statusMenuOpen]);
 
   const carregarOrdens = async () => {
     setLoading(true);
@@ -250,14 +268,13 @@ const GestaoOrdens: React.FC = () => {
                     </th>
                     <th>Veículo</th>
                     <th style={{ position: 'relative' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }} ref={statusRef} className={styles.statusWrapper}>
                         <span>Status</span>
                         <button className={styles.filterIconButton} onClick={() => setStatusMenuOpen(s => !s)} aria-expanded={statusMenuOpen} title="Filtrar status">
                           <i className="fas fa-filter" aria-hidden="true"></i>
                         </button>
-                      </div>
-                      {statusMenuOpen && (
-                        <div className={styles.statusMenu} style={{ position: 'absolute', top: 'calc(100% + 6px)', left: 0, background: '#fff', border: '1px solid #ddd', padding: 8, zIndex: 999 }}>
+                        {statusMenuOpen && (
+                          <div className={styles.statusMenu} role="dialog" aria-label="Menu de filtros de status" style={{ position: 'absolute', top: 'calc(100% + 6px)', left: 0, background: '#fff', border: '1px solid #ddd', padding: 8, zIndex: 999 }}>
                             {['CRIADA','EM_ANALISE','AGUARDANDO_CONFIRMACAO','EM_ANDAMENTO','EM_FINALIZACAO','FINALIZADA','CANCELADA'].map(s => (
                               <div key={s} className="form-check">
                                 <input className="form-check-input" type="checkbox" id={`status_${s}`} checked={statusFilter.includes(s)} onChange={(e) => {
@@ -265,7 +282,7 @@ const GestaoOrdens: React.FC = () => {
                                   setStatusFilter(prev => checked ? Array.from(new Set([...prev, s])) : prev.filter(x => x !== s));
                                   setPage(1);
                                 }} />
-                                <label className="form-check-label" htmlFor={`status_${s}`}>{s}</label>
+                                <label className="form-check-label" htmlFor={`status_${s}`}>{getOrderStatusLabel(s)}</label>
                               </div>
                           ))}
                           <div className="mt-2 d-flex gap-2">
@@ -274,6 +291,7 @@ const GestaoOrdens: React.FC = () => {
                           </div>
                         </div>
                       )}
+                      </div>
                     </th>
                     <th className={sortField === 'createdAt' ? styles.sortActive : ''}>
                       <button className="btn btn-link p-0 d-flex align-items-center gap-2" onClick={() => { if (sortField === 'createdAt') setSortDir(d => d === 'asc' ? 'desc' : 'asc'); setSortField('createdAt'); }}>
@@ -291,7 +309,7 @@ const GestaoOrdens: React.FC = () => {
                         <td>{String(((o as any).numeroOrdem ?? o.id)).padStart(9,'0')}</td>
                         <td>{o.cliente?.nome}</td>
                         <td>{o.veiculo ? `${o.veiculo.marca} ${o.veiculo.modelo}` : '-'}</td>
-                        <td><Badge bg={getStatusVariant(o.status)}>{o.status}</Badge></td>
+                        <td><Badge bg={getStatusVariant(o.status)}>{getOrderStatusLabel(o.status)}</Badge></td>
                         <td>{o.createdAt ? new Date(o.createdAt).toLocaleString() : '-'}</td>
                         <td>
                           <Button variant="outline-primary" size="sm" onClick={() => navigate(`/dashboard/ordens/${o.id}`)} className="me-2">

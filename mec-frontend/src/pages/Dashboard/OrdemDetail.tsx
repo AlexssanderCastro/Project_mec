@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { getOrderStatusLabel } from '../../utils/orderStatus';
 import { Container, Card, Nav, Tab, Button, Form, ListGroup, Toast, ToastContainer } from 'react-bootstrap';
 import styles from './OrdemDetail.module.css';
 import { ordemService } from '../../services/ordemService';
@@ -449,7 +450,7 @@ const OrdemDetail: React.FC = () => {
 
                 <div className={styles.row}>
                   <span className={styles.label}>Status</span>
-                  <span className={`${styles.statusBadge} badge bg-${variant}`}>{String(s ?? '').replace(/_/g,' ') || '-'}</span>
+                  <span className={`${styles.statusBadge} badge bg-${variant}`}>{getOrderStatusLabel(s)}</span>
                 </div>
               </>
             );

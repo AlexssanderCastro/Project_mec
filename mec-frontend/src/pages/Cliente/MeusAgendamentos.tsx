@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Container, Row, Col, Card, Button, Spinner, Toast, ToastContainer, Modal, Form } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import ConfirmDialog from '../../components/ConfirmDialog/ConfirmDialog';
@@ -11,6 +12,8 @@ const MeusAgendamentos: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState('');
   const [error, setError] = useState('');
+  const location = useLocation();
+  const navigate = useNavigate();
   const [showConfirm, setShowConfirm] = useState(false);
   const [toCancelId, setToCancelId] = useState<number | null>(null);
   
@@ -21,6 +24,13 @@ const MeusAgendamentos: React.FC = () => {
   const [modalOpen, setModalOpen] = useState(false);
 
   useEffect(() => {
+    // If navigation passed a success message (after creating an appointment), show it
+    const state: any = (location && (location as any).state) || {};
+    if (state && state.success) {
+      setSuccess(state.success);
+      // clear the location state to avoid showing again on reload or back
+      try { navigate(location.pathname, { replace: true, state: {} as any }); } catch(e) {}
+    }
     carregar();
   }, []);
 

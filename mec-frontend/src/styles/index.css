@@ -1,4 +1,6 @@
 /* Definições de variáveis globais */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
 :root {
   --primary-color: #ff7700;
   --secondary-color: #272c32;
@@ -7,12 +9,13 @@
   --dark-gray: #333;
   --text-color: #333;
   --background-color: #fff;
+  --font-family-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 
   font-size: 16px; /* Define a base para o rem */
 }
 
 body {
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-family: var(--font-family-sans);
   margin: 0;
   padding: 0;
   box-sizing: border-box;

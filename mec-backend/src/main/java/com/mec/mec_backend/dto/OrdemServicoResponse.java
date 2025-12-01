@@ -34,6 +34,7 @@ public class OrdemServicoResponse {
         private Long id;
         private String nome;
         private String email;
+        private String telefone;
     }
 
     @Data
@@ -56,6 +57,7 @@ public class OrdemServicoResponse {
             c.setId(ordem.getCliente().getId());
             c.setNome(ordem.getCliente().getNome());
             c.setEmail(ordem.getCliente().getEmail());
+            c.setTelefone(ordem.getCliente().getTelefone());
             r.setCliente(c);
         }
 
