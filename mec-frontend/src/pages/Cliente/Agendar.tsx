@@ -24,7 +24,7 @@ const Agendar: React.FC = () => {
   const [clientes, setClientes] = useState<any[]>([]);
   const [selectedVeiculo, setSelectedVeiculo] = useState<number | undefined>(undefined);
   const [selectedCliente, setSelectedCliente] = useState<number | undefined>(undefined);
-  const [message, setMessage] = useState('');
+  const [, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
   const [serviceType, setServiceType] = useState<string>('');
   const [step, setStep] = useState<'service'|'date'|'time'|'confirm'>('service');
@@ -137,6 +137,11 @@ const Agendar: React.FC = () => {
     
     setLoading(true); setMessage('');
     try {
+        if (!selectedDate) {
+          setErrorToastMessage('Data não foi selecionada');
+          setShowErrorToast(true);
+          return;
+        }
         const localDate = formatDate(selectedDate);
         const payload: any = { veiculoId: selectedVeiculo, tipoServico: serviceType, dataAgendada: `${localDate}T${selectedTime}:00` };
       if (isManager) {
