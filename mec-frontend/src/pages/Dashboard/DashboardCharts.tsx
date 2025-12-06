@@ -52,7 +52,6 @@ const DashboardCharts: React.FC = () => {
         const today = new Date();
         const dateStr = today.toISOString().slice(0, 10);
         const avail = await agendamentoService.availability(dateStr, dateStr);
-        // availability may return array of { date, count }
         const todayEntry = Array.isArray(avail) && avail.length > 0 ? (avail[0].count || 0) : 0;
         setAgendCountToday(Number(todayEntry || 0));
       } catch (e) {

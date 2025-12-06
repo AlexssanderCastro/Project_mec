@@ -7,7 +7,7 @@ import { ordemService } from '../../services/ordemService';
 import { clienteService } from '../../services/clienteService';
 import type { OrdemServicoResponse } from '../../services/ordemService';
 import type { ClienteResponse } from '../../services/clienteService';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { getOrderStatusLabel } from '../../utils/orderStatus';
 
 const GestaoOrdens: React.FC = () => {
@@ -51,7 +51,10 @@ const GestaoOrdens: React.FC = () => {
   const clientSearchTimer = React.useRef<number | null>(null);
   const [showModal, setShowModal] = useState(false);
   const [success, setSuccess] = useState('');
+  const [error, setError] = useState('');
   const navigate = useNavigate();
+  const location = useLocation();
+  const navStateHandledRef = React.useRef(false);
 
   useEffect(() => {
     const defaultStatuses = ['CRIADA','EM_ANALISE','AGUARDANDO_CONFIRMACAO','EM_ANDAMENTO','EM_FINALIZACAO'];
@@ -61,12 +64,22 @@ const GestaoOrdens: React.FC = () => {
   }, []);
 
   useEffect(() => {
+    if (navStateHandledRef.current) return;
+    const st = (location as any).state;
+    if (st && (st.success || st.error)) {
+      if (st.success) setSuccess(st.success);
+      if (st.error) setError(st.error);
+      navStateHandledRef.current = true;
+      navigate(location.pathname, { replace: true, state: {} });
+    }
+  }, [location, navigate]);
+
+  useEffect(() => {
     setPage(1);
     carregarOrdens();
     
   }, [selectedClientId]);
 
-  // Close the status menu when clicking outside
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (statusRef.current && !statusRef.current.contains(e.target as Node)) {
@@ -187,6 +200,12 @@ const GestaoOrdens: React.FC = () => {
             <strong className="me-auto">Sucesso</strong>
           </Toast.Header>
           <Toast.Body className="text-white">{success}</Toast.Body>
+        </Toast>
+        <Toast show={!!error} onClose={() => setError('')} bg="danger" delay={6000} autohide>
+          <Toast.Header>
+            <strong className="me-auto">Erro</strong>
+          </Toast.Header>
+          <Toast.Body className="text-white">{error}</Toast.Body>
         </Toast>
       </ToastContainer>
 

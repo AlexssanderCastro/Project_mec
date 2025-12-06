@@ -24,11 +24,9 @@ const MeusAgendamentos: React.FC = () => {
   const [modalOpen, setModalOpen] = useState(false);
 
   useEffect(() => {
-    // If navigation passed a success message (after creating an appointment), show it
     const state: any = (location && (location as any).state) || {};
     if (state && state.success) {
       setSuccess(state.success);
-      // clear the location state to avoid showing again on reload or back
       try { navigate(location.pathname, { replace: true, state: {} as any }); } catch(e) {}
     }
     carregar();

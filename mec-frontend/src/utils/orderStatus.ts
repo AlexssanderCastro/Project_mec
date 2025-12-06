@@ -12,7 +12,6 @@ export function getOrderStatusLabel(code?: string | null): string {
   if (!code) return '-';
   const c = String(code).toUpperCase();
   if (ORDER_STATUS_LABELS[c]) return ORDER_STATUS_LABELS[c];
-  // fallback: replace underscores and title-case
   return String(c).replace(/_/g, ' ').toLowerCase().replace(/(^|\s)\S/g, s => s.toUpperCase());
 }
 

@@ -122,7 +122,6 @@ const Agendar: React.FC = () => {
       } else {
         await agendamentoService.criar(payload);
       }
-      // redirect manager to manager list, client to their own agendamentos, and show a toast
       loadAvailabilityForMonth(current);
       if (isManager || user?.role === 'GERENTE') {
         navigate('/agendamentos', { state: { success: 'Agendamento criado com sucesso' } });

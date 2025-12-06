@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Container, Card, Row, Col, Form, Table, Button, ToastContainer, Toast } from 'react-bootstrap';
+import ConfirmDialog from '../../components/ConfirmDialog/ConfirmDialog';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { agendamentoService } from '../../services/agendamentoService';
 import type { AgendamentoResponse } from '../../services/agendamentoService';
@@ -25,6 +26,8 @@ const AgendamentosManager: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState('');
   const [error, setError] = useState('');
+  const [showConfirmCancel, setShowConfirmCancel] = useState(false);
+  const [toCancelId, setToCancelId] = useState<number | null>(null);
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -120,15 +123,25 @@ const AgendamentosManager: React.FC = () => {
     carregarAgendamentos({ page: 0 });
   };
 
-  const handleCancelar = async (id: number) => {
-    if (!confirm('Confirmar cancelamento do agendamento?')) return;
+  const openCancelConfirm = (id: number) => {
+    setToCancelId(id);
+    setShowConfirmCancel(true);
+  };
+
+  const handleConfirmCancel = async () => {
+    if (!toCancelId) return setShowConfirmCancel(false);
+    setLoading(true);
     try {
-      await agendamentoService.cancelar(id);
+      await agendamentoService.cancelar(toCancelId);
       setSuccess('Agendamento cancelado');
-      setAgendamentos(prev => prev.map(a => a.id === id ? { ...a, status: 'CANCELADO' } : a));
+      setAgendamentos(prev => prev.map(a => a.id === toCancelId ? { ...a, status: 'CANCELADO' } : a));
       carregarAgendamentos();
     } catch (err: any) {
       setError(err?.response?.data?.message || 'Erro ao cancelar');
+    } finally {
+      setLoading(false);
+      setShowConfirmCancel(false);
+      setToCancelId(null);
     }
   };
 
@@ -138,13 +151,14 @@ const AgendamentosManager: React.FC = () => {
       try {
       if (!ag.clienteId) return setError('Agendamento sem cliente');
       await ordemService.criarOrdem({ clienteId: ag.clienteId, veiculoId: ag.veiculoId });
-      
+
+      navigate('/ordens', { state: { success: 'Ordem criada a partir do agendamento' } });
+
       try {
         await agendamentoService.finalizar(ag.id);
         setSuccess('Ordem criada e agendamento finalizado');
         setAgendamentos(prev => prev.map(a => a.id === ag.id ? { ...a, status: 'FINALIZADO' } : a));
       } catch (err2: any) {
-        
         setSuccess('Ordem criada, mas falha ao finalizar o agendamento');
       }
       carregarAgendamentos();
@@ -311,7 +325,7 @@ const AgendamentosManager: React.FC = () => {
                         <div className={styles.actions}>
                           {a.status === 'AGENDADO' ? (
                             <>
-                              <Button variant="outline-danger" size="sm" onClick={() => handleCancelar(a.id)}>
+                              <Button variant="outline-danger" size="sm" onClick={() => openCancelConfirm(a.id)}>
                                 <i className="fas fa-times me-1"></i>Cancelar
                               </Button>
                               <Button variant="outline-primary" size="sm" onClick={() => handleCriarOS(a)}>
@@ -346,8 +360,18 @@ const AgendamentosManager: React.FC = () => {
               </div>
             </div>
           )}
-        </Card.Body>
-      </Card>
+          </Card.Body>
+        </Card>
+     
+        <ConfirmDialog
+          show={showConfirmCancel}
+          title="Confirmar cancelamento"
+          message="Deseja realmente cancelar este agendamento? Esta ação não poderá ser desfeita."
+          variant="danger"
+          confirmText="Sim, cancelar"
+          onConfirm={handleConfirmCancel}
+          onCancel={() => { setShowConfirmCancel(false); setToCancelId(null); }}
+        />
     </Container>
   );
 };
