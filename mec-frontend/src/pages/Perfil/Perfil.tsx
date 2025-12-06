@@ -21,6 +21,9 @@ const Perfil: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<{[key: string]: string}>({});
   const [touched, setTouched] = useState<{[key: string]: boolean}>({});
+  const [showSenhaAtual, setShowSenhaAtual] = useState(false);
+  const [showNovaSenha, setShowNovaSenha] = useState(false);
+  const [showConfirmarSenha, setShowConfirmarSenha] = useState(false);
 
   useEffect(() => {
     if (user) {
@@ -53,7 +56,11 @@ const Perfil: React.FC = () => {
         break;
       case 'novaSenha':
         if (!value) errors.novaSenha = 'A nova senha é obrigatória';
-        else if (value.length < 6) errors.novaSenha = 'A senha deve ter pelo menos 6 caracteres';
+        else if (value.length < 8) errors.novaSenha = 'A senha deve ter pelo menos 8 caracteres';
+        else if (!/(?=.*[a-z])/.test(value)) errors.novaSenha = 'A senha deve conter pelo menos 1 letra minúscula';
+        else if (!/(?=.*[A-Z])/.test(value)) errors.novaSenha = 'A senha deve conter pelo menos 1 letra maiúscula';
+        else if (!/(?=.*\d)/.test(value)) errors.novaSenha = 'A senha deve conter pelo menos 1 número';
+        else if (!/(?=.*[^A-Za-z0-9])/.test(value)) errors.novaSenha = 'A senha deve conter pelo menos 1 caractere especial';
         break;
       case 'confirmarSenha':
         if (!value) errors.confirmarSenha = 'Confirme a nova senha';
@@ -72,10 +79,16 @@ const Perfil: React.FC = () => {
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    setFormData({ ...formData, [name]: value });
+    
+    let newValue = value;
+    if (name === 'telefone') {
+      newValue = applyPhoneMask(value);
+    }
+    
+    setFormData({ ...formData, [name]: newValue });
     
     if (touched[name]) {
-      const errors = validateField(name, value);
+      const errors = validateField(name, newValue);
       if (errors[name]) {
         setFieldErrors({ ...fieldErrors, [name]: errors[name] });
       } else {
@@ -94,6 +107,19 @@ const Perfil: React.FC = () => {
         delete copy.confirmarSenha;
         setFieldErrors(copy);
       }
+    }
+  };
+
+  const applyPhoneMask = (value: string): string => {
+    const numbers = value.replace(/\D/g, '');
+    if (numbers.length <= 2) {
+      return numbers;
+    } else if (numbers.length <= 6) {
+      return `(${numbers.slice(0, 2)}) ${numbers.slice(2)}`;
+    } else if (numbers.length <= 10) {
+      return `(${numbers.slice(0, 2)}) ${numbers.slice(2, 6)}-${numbers.slice(6)}`;
+    } else {
+      return `(${numbers.slice(0, 2)}) ${numbers.slice(2, 7)}-${numbers.slice(7, 11)}`;
     }
   };
 
@@ -258,7 +284,7 @@ const Perfil: React.FC = () => {
                     <Form.Group className="mb-3">
                       <Form.Label>Email *</Form.Label>
                       <Form.Control
-                        type="email"
+                        type="text"
                         name="email"
                         value={formData.email}
                         onChange={handleChange}
@@ -278,7 +304,8 @@ const Perfil: React.FC = () => {
                         name="telefone"
                         value={formData.telefone}
                         onChange={handleChange}
-                        placeholder="(00) 00000-0000"
+                        placeholder="(11) 99999-9999"
+                        maxLength={15}
                         className={styles.input}
                       />
                     </Form.Group>
@@ -313,14 +340,23 @@ const Perfil: React.FC = () => {
               <Form onSubmit={handleSubmitSenha}>
                 <Form.Group className="mb-3">
                   <Form.Label>Senha Atual *</Form.Label>
-                  <Form.Control
-                    type="password"
-                    name="senhaAtual"
-                    value={formData.senhaAtual}
-                    onChange={handleChange}
-                    onBlur={() => handleBlur('senhaAtual')}
-                    className={`${styles.input} ${fieldErrors.senhaAtual && touched.senhaAtual ? styles.inputError : ''}`}
-                  />
+                  <div className="input-group">
+                    <Form.Control
+                      type={showSenhaAtual ? 'text' : 'password'}
+                      name="senhaAtual"
+                      value={formData.senhaAtual}
+                      onChange={handleChange}
+                      onBlur={() => handleBlur('senhaAtual')}
+                      className={`${styles.input} ${fieldErrors.senhaAtual && touched.senhaAtual ? styles.inputError : ''}`}
+                    />
+                    <Button 
+                      variant="outline-secondary" 
+                      onClick={() => setShowSenhaAtual(!showSenhaAtual)}
+                      type="button"
+                    >
+                      <i className={`fas ${showSenhaAtual ? 'fa-eye-slash' : 'fa-eye'}`}></i>
+                    </Button>
+                  </div>
                   {fieldErrors.senhaAtual && touched.senhaAtual && (
                     <div className={styles.errorMessage}>{fieldErrors.senhaAtual}</div>
                   )}
@@ -330,20 +366,29 @@ const Perfil: React.FC = () => {
                   <Col md={6}>
                     <Form.Group className="mb-3">
                       <Form.Label>Nova Senha *</Form.Label>
-                      <Form.Control
-                        type="password"
-                        name="novaSenha"
-                        value={formData.novaSenha}
-                        onChange={handleChange}
-                        onBlur={() => handleBlur('novaSenha')}
-                        className={`${styles.input} ${fieldErrors.novaSenha && touched.novaSenha ? styles.inputError : ''}`}
-                      />
+                      <div className="input-group">
+                        <Form.Control
+                          type={showNovaSenha ? 'text' : 'password'}
+                          name="novaSenha"
+                          value={formData.novaSenha}
+                          onChange={handleChange}
+                          onBlur={() => handleBlur('novaSenha')}
+                          className={`${styles.input} ${fieldErrors.novaSenha && touched.novaSenha ? styles.inputError : ''}`}
+                        />
+                        <Button 
+                          variant="outline-secondary" 
+                          onClick={() => setShowNovaSenha(!showNovaSenha)}
+                          type="button"
+                        >
+                          <i className={`fas ${showNovaSenha ? 'fa-eye-slash' : 'fa-eye'}`}></i>
+                        </Button>
+                      </div>
                       {fieldErrors.novaSenha && touched.novaSenha && (
                         <div className={styles.errorMessage}>{fieldErrors.novaSenha}</div>
                       )}
                       {!fieldErrors.novaSenha && (
                         <Form.Text className="text-muted">
-                          Mínimo de 6 caracteres
+                          <small>Mínimo 8 caracteres: 1 maiúscula, 1 minúscula, 1 número e 1 especial</small>
                         </Form.Text>
                       )}
                     </Form.Group>
@@ -351,14 +396,23 @@ const Perfil: React.FC = () => {
                   <Col md={6}>
                     <Form.Group className="mb-3">
                       <Form.Label>Confirmar Nova Senha *</Form.Label>
-                      <Form.Control
-                        type="password"
-                        name="confirmarSenha"
-                        value={formData.confirmarSenha}
-                        onChange={handleChange}
-                        onBlur={() => handleBlur('confirmarSenha')}
-                        className={`${styles.input} ${fieldErrors.confirmarSenha && touched.confirmarSenha ? styles.inputError : ''}`}
-                      />
+                      <div className="input-group">
+                        <Form.Control
+                          type={showConfirmarSenha ? 'text' : 'password'}
+                          name="confirmarSenha"
+                          value={formData.confirmarSenha}
+                          onChange={handleChange}
+                          onBlur={() => handleBlur('confirmarSenha')}
+                          className={`${styles.input} ${fieldErrors.confirmarSenha && touched.confirmarSenha ? styles.inputError : ''}`}
+                        />
+                        <Button 
+                          variant="outline-secondary" 
+                          onClick={() => setShowConfirmarSenha(!showConfirmarSenha)}
+                          type="button"
+                        >
+                          <i className={`fas ${showConfirmarSenha ? 'fa-eye-slash' : 'fa-eye'}`}></i>
+                        </Button>
+                      </div>
                       {fieldErrors.confirmarSenha && touched.confirmarSenha && (
                         <div className={styles.errorMessage}>{fieldErrors.confirmarSenha}</div>
                       )}

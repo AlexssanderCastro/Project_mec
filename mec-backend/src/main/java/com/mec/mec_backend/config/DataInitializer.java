@@ -160,6 +160,7 @@ public class DataInitializer implements CommandLineRunner {
             produtoRepository.save(produto7);
 
             Produto produto8 = new Produto();
+            produto8.setCodigo("FLUIDO-001");
             produto8.setNome("Fluído de Freio DOT 4");
             produto8.setDescricao("Fluído de freio de alta performance");
             produto8.setPrecoAtual(new BigDecimal("22.90"));
@@ -213,7 +214,6 @@ public class DataInitializer implements CommandLineRunner {
             }
         }
 
-        // Criar mais ordens e agendamentos variados para enriquecer visualização (sem duplicar demais)
         if (ordemServicoRepository.count() < 8) {
             java.util.List<Cliente> clientes = clienteRepository.findAll();
             java.util.List<Veiculo> veiculos = veiculoRepository.findAll();
@@ -224,7 +224,6 @@ public class DataInitializer implements CommandLineRunner {
                     Orcamento o = new Orcamento();
                     o.setCliente(cl);
                     o.setVeiculo(vv);
-                    // adicionar um item aleatório se disponível
                     produtoRepository.findAll().stream().findAny().ifPresent(p -> {
                         com.mec.mec_backend.model.ItemOrcamento it = new com.mec.mec_backend.model.ItemOrcamento();
                         it.setProduto(p);
@@ -241,7 +240,6 @@ public class DataInitializer implements CommandLineRunner {
                     os.setCliente(cl);
                     os.setVeiculo(vv);
                     os.setOrcamento(saved);
-                    // variar status
                     OrdemStatus status = (created % 3 == 0) ? OrdemStatus.EM_ANDAMENTO : ((created % 3 == 1) ? OrdemStatus.EM_FINALIZACAO : OrdemStatus.CRIADA);
                     os.setStatus(status);
                     os.setObservacoes("Ordem adicional para visualização (status: " + status + ")");
@@ -278,9 +276,7 @@ public class DataInitializer implements CommandLineRunner {
                     a.setCliente(cl);
                     a.setVeiculo(vv);
                     a.setTipoServico(createdA % 2 == 0 ? "Manutenção" : "Diagnóstico");
-                    // criar alguns no passado e alguns no futuro
                     a.setDataAgendada(base.plusDays(createdA - 2));
-                    // status alternado
                     a.setStatus((createdA % 3 == 0) ? AgendamentoStatus.FINALIZADO : ((createdA % 3 == 1) ? AgendamentoStatus.CANCELADO : AgendamentoStatus.AGENDADO));
                     agendamentoRepository.save(a);
                     createdA++;
@@ -292,19 +288,17 @@ public class DataInitializer implements CommandLineRunner {
             System.out.println("===================================");
         }
 
-        // Adicionar mais ordens finalizadas e uma cancelada, se necessário
         if (ordemServicoRepository.count() < 12) {
             java.util.List<Cliente> clientes = clienteRepository.findAll();
             java.util.List<Veiculo> veiculos = veiculoRepository.findAll();
             int adicionais = 0;
             for (Cliente cl : clientes) {
                 for (Veiculo vv : veiculos) {
-                    if (adicionais >= 4) break; // 3 finalizadas + 1 cancelada
+                    if (adicionais >= 4) break;
 
                     Orcamento orcNew = new Orcamento();
                     orcNew.setCliente(cl);
                     orcNew.setVeiculo(vv);
-                    // usar produto qualquer
                     produtoRepository.findAll().stream().findAny().ifPresent(p -> {
                         com.mec.mec_backend.model.ItemOrcamento it = new com.mec.mec_backend.model.ItemOrcamento();
                         it.setProduto(p);
@@ -321,14 +315,12 @@ public class DataInitializer implements CommandLineRunner {
                     ordemNew.setCliente(cl);
                     ordemNew.setVeiculo(vv);
                     ordemNew.setOrcamento(savedOrcNew);
-                    // para as primeiras 3, marcar como FINALIZADA
                     if (adicionais < 3) {
                         ordemNew.setStatus(OrdemStatus.FINALIZADA);
                         ordemNew.setDataInicio(java.time.LocalDateTime.now().minusDays(10 + adicionais));
                         ordemNew.setDataConclusao(java.time.LocalDateTime.now().minusDays(7 + adicionais));
                         ordemNew.setObservacoes("Ordem exemplo FINALIZADA para visualização");
                     } else {
-                        // a última será CANCELADA
                         ordemNew.setStatus(OrdemStatus.CANCELADA);
                         ordemNew.setObservacoes("Ordem exemplo CANCELADA para visualização");
                     }
@@ -354,7 +346,6 @@ public class DataInitializer implements CommandLineRunner {
             System.out.println("===================================");
         }
 
-        // Criar orçamentos, ordens de serviço e agendamentos de exemplo para testes
         if (orcamentoRepository.count() == 0 && produtoRepository.count() > 0 && clienteRepository.count() > 0) {
             Cliente clienteEx = clienteRepository.findAll().stream().findFirst().orElse(null);
             Veiculo veiculoEx = veiculoRepository.findAll().stream().findFirst().orElse(null);
@@ -363,7 +354,6 @@ public class DataInitializer implements CommandLineRunner {
                 orc.setCliente(clienteEx);
                 orc.setVeiculo(veiculoEx);
 
-                // adicionar itens do orçamento a partir de produtos existentes
                 produtoRepository.findByCodigo("PAST-001").ifPresent(p -> {
                     com.mec.mec_backend.model.ItemOrcamento it = new com.mec.mec_backend.model.ItemOrcamento();
                     it.setProduto(p);
@@ -386,7 +376,6 @@ public class DataInitializer implements CommandLineRunner {
                 orc.setMaoDeObra(new java.math.BigDecimal("120.00"));
                 Orcamento savedOrc = orcamentoRepository.save(orc);
 
-                // Criar ordem de serviço ligada ao orçamento
                 OrdemServico ordem = new OrdemServico();
                 ordem.setCliente(clienteEx);
                 ordem.setVeiculo(veiculoEx);
@@ -395,11 +384,9 @@ public class DataInitializer implements CommandLineRunner {
                 ordem.setObservacoes("Ordem criada automaticamente para testes");
                 OrdemServico savedOrdem = ordemServicoRepository.save(ordem);
 
-                // associar orcamento -> ordem e salvar novamente
                 savedOrc.setOrdemServico(savedOrdem);
                 orcamentoRepository.save(savedOrc);
 
-                // adicionar histórico
                 com.mec.mec_backend.model.OrdemHistorico hist = new com.mec.mec_backend.model.OrdemHistorico();
                 hist.setOrdemServico(savedOrdem);
                 hist.setAcao("CRIADA");
@@ -435,9 +422,7 @@ public class DataInitializer implements CommandLineRunner {
             }
         }
 
-        // Adicionar exemplos adicionais: novo cliente com ordens e agendamentos, e mais ordens/agendamentos concluídos/cancelados
         if (clienteRepository.count() < 2 || ordemServicoRepository.count() < 5) {
-            // Criar segundo cliente se não existir
             if (clienteRepository.count() < 2) {
                 Usuario cliente2 = new Usuario();
                 cliente2.setUsername("cliente2");
@@ -453,7 +438,6 @@ public class DataInitializer implements CommandLineRunner {
                 clienteReg2.setTelefone("(11) 95555-5555");
                 Cliente savedCliente2 = clienteRepository.save(clienteReg2);
 
-                // Veículo para o segundo cliente
                 Veiculo v2 = new Veiculo();
                 v2.setCliente(savedCliente2);
                 v2.setPlaca("GHI-3456");
@@ -468,12 +452,10 @@ public class DataInitializer implements CommandLineRunner {
                 System.out.println("===================================");
             }
 
-            // Criar ordens de serviço adicionais (finalizadas e canceladas) e seus históricos
             if (ordemServicoRepository.count() < 5) {
                 Cliente anyCliente = clienteRepository.findAll().stream().findFirst().orElse(null);
                 Veiculo anyVeiculo = veiculoRepository.findAll().stream().findFirst().orElse(null);
                 if (anyCliente != null && anyVeiculo != null) {
-                    // Ordem finalizada
                     Orcamento orc2 = new Orcamento();
                     orc2.setCliente(anyCliente);
                     orc2.setVeiculo(anyVeiculo);
@@ -508,7 +490,6 @@ public class DataInitializer implements CommandLineRunner {
                     histFinal.setCreatedAt(java.time.LocalDateTime.now().minusDays(2));
                     ordemHistoricoRepository.save(histFinal);
 
-                    // Ordem cancelada
                     Orcamento orc3 = new Orcamento();
                     orc3.setCliente(anyCliente);
                     orc3.setVeiculo(anyVeiculo);
@@ -549,7 +530,6 @@ public class DataInitializer implements CommandLineRunner {
                 }
             }
 
-            // Agendamentos adicionais (finalizados e cancelados) para visualização
             if (agendamentoRepository.count() < 10 && clienteRepository.count() > 0 && veiculoRepository.count() > 0) {
                 Cliente cAny = clienteRepository.findAll().stream().findFirst().orElse(null);
                 Veiculo vAny = veiculoRepository.findAll().stream().findFirst().orElse(null);

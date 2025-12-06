@@ -11,6 +11,9 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -30,11 +33,16 @@ public class Cliente {
     private Usuario usuario;
 
     @Column(nullable = false)
+    @NotBlank
+    @Size(min = 3, max = 200)
     private String nome;
 
     @Column(nullable = false)
+    @NotBlank
+    @Email
     private String email;
 
+    @Size(max = 20)
     private String telefone;
 
     @Column(name = "cpf", length = 14)

@@ -51,15 +51,18 @@ public class ProdutoService {
     @Transactional
     @SuppressWarnings("UnnecessaryBoxing")
     public Produto cadastrarProduto(ProdutoRequest request) {
-        if (request.getCodigo() != null && !request.getCodigo().trim().isEmpty()) {
-            produtoRepository.findByCodigo(request.getCodigo())
-                    .ifPresent(p -> {
-                        throw new RuntimeException("Código de produto já existe");
-                    });
+        String codigoNormalizado = request.getCodigo().trim().toUpperCase();
+        
+        if (produtoRepository.findByCodigo(codigoNormalizado).isPresent()) {
+            String sugestao = sugerirCodigoDisponivel(codigoNormalizado);
+            throw new com.mec.mec_backend.exception.BusinessException(
+                HttpStatus.CONFLICT, 
+                "Código já cadastrado. Sugestão: " + sugestao
+            );
         }
         
         Produto produto = new Produto();
-        produto.setCodigo(request.getCodigo());
+        produto.setCodigo(codigoNormalizado);
         produto.setNome(request.getNome());
         produto.setDescricao(request.getDescricao());
         produto.setPrecoAtual(request.getPrecoAtual());
@@ -69,20 +72,53 @@ public class ProdutoService {
         return produtoRepository.save(produto);
     }
     
+    private String sugerirCodigoDisponivel(String codigoOriginal) {
+        String base = codigoOriginal.replaceAll("\\d+$", "");
+        if (base.isEmpty()) {
+            base = codigoOriginal;
+        }
+        
+        java.util.List<String> codigosSimilares = produtoRepository.findCodigosSimilares(base);
+        
+        if (codigosSimilares.isEmpty()) {
+            return base + "-001";
+        }
+        
+        int maiorNumero = 0;
+        for (String codigo : codigosSimilares) {
+            String numeroStr = codigo.replaceAll("[^0-9]", "");
+            if (!numeroStr.isEmpty()) {
+                try {
+                    int numero = Integer.parseInt(numeroStr);
+                    if (numero > maiorNumero) {
+                        maiorNumero = numero;
+                    }
+                } catch (NumberFormatException e) {
+                }
+            }
+        }
+        
+        int proximoNumero = maiorNumero + 1;
+        return String.format("%s-%03d", base, proximoNumero);
+    }
+    
     @Transactional
     public Produto atualizarProduto(Long id, ProdutoRequest request) {
         Produto produto = buscarPorId(id);
         
-        if (request.getCodigo() != null && !request.getCodigo().equals(produto.getCodigo())) {
-            produtoRepository.findByCodigo(request.getCodigo())
-                    .ifPresent(p -> {
-                        if (!p.getId().equals(id)) {
-                            throw new RuntimeException("Código de produto já existe");
-                        }
-                    });
+        String codigoNormalizado = request.getCodigo().trim().toUpperCase();
+        
+        if (!codigoNormalizado.equals(produto.getCodigo())) {
+            if (produtoRepository.findByCodigo(codigoNormalizado).isPresent()) {
+                String sugestao = sugerirCodigoDisponivel(codigoNormalizado);
+                throw new com.mec.mec_backend.exception.BusinessException(
+                    HttpStatus.CONFLICT, 
+                    "Código já cadastrado. Sugestão: " + sugestao
+                );
+            }
         }
         
-        produto.setCodigo(request.getCodigo());
+        produto.setCodigo(codigoNormalizado);
         produto.setNome(request.getNome());
         produto.setDescricao(request.getDescricao());
         produto.setPrecoAtual(request.getPrecoAtual());

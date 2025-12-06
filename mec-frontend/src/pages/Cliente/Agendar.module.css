@@ -25,6 +25,8 @@
 
 .weekend{color:#94a3b8;cursor:not-allowed;background:#fff}
 
+.past{color:#cbd5e1;cursor:not-allowed;background:#f8fafc;text-decoration:line-through}
+
 .available{background:#fff;border:1px solid transparent;cursor:pointer}
 .available:hover{background:linear-gradient(180deg,#fff7ed,#fff7ed);border-color:#ffd8b5}
 
@@ -59,6 +61,10 @@
 .detailItem{display:flex;margin-bottom:10px}
 .detailLabel{font-weight:600;width:120px;color:#475569}
 .backBtn{background:none;border:none;color:#fff;padding:6px 10px;cursor:pointer}
+
+.errorInput{border-color:#ef4444 !important;background-color:#fef2f2 !important}
+.errorInput:focus{box-shadow:0 0 0 3px rgba(239,68,68,0.1) !important}
+.errorMessage{color:#ef4444;font-size:14px;margin-top:6px;font-weight:500}
 
 @media (max-width:600px){
 	.timeSlots{grid-template-columns:repeat(auto-fill,minmax(80px,1fr))}

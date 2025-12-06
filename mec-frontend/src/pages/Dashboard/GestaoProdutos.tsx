@@ -51,9 +51,13 @@ const GestaoProdutos: React.FC = () => {
   });
   
   const [quantidadeReabastecer, setQuantidadeReabastecer] = useState(0);
+  const [reabastecerError, setReabastecerError] = useState('');
   
   const [showConfirmDialog, setShowConfirmDialog] = useState(false);
   const [produtoToDelete, setProdutoToDelete] = useState<number | null>(null);
+  
+  const [codigoSugestao, setCodigoSugestao] = useState('');
+  const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
 
   useEffect(() => {
     carregarProdutos();
@@ -118,6 +122,7 @@ const GestaoProdutos: React.FC = () => {
   const abrirModalReabastecer = (produto: Produto) => {
     setProdutoSelecionado(produto);
     setQuantidadeReabastecer(0);
+    setReabastecerError('');
     setShowReabastecerModal(true);
   };
 
@@ -126,28 +131,79 @@ const GestaoProdutos: React.FC = () => {
     setLoading(true);
     setError('');
     setSuccess('');
+    setValidationErrors({});
+    setCodigoSugestao('');
+
+    const errors: Record<string, string> = {};
+    
+    if (!formData.nome || formData.nome.trim().length < 3) {
+      errors.nome = 'Nome é obrigatório (mínimo 3 caracteres)';
+    }
+    
+    if (!formData.codigo || formData.codigo.trim().length === 0) {
+      errors.codigo = 'Código é obrigatório';
+    }
+    
+    if (!formData.precoAtual || formData.precoAtual <= 0) {
+      errors.precoAtual = 'Preço deve ser maior que zero';
+    }
+    
+    if (modalMode === 'create' && (formData.estoqueAtual === null || formData.estoqueAtual === undefined || formData.estoqueAtual < 0)) {
+      errors.estoqueAtual = 'Estoque não pode ser negativo';
+    }
+    
+    if (Object.keys(errors).length > 0) {
+      setValidationErrors(errors);
+      setError('Preencha os campos obrigatórios corretamente');
+      setLoading(false);
+      return;
+    }
 
     try {
+      const payload = {
+        ...formData,
+        codigo: String(formData.codigo || '').trim().toUpperCase()
+      };
+      
       if (modalMode === 'create') {
-        await produtoService.cadastrarProduto(formData);
+        await produtoService.cadastrarProduto(payload);
         setSuccess('Produto cadastrado com sucesso!');
       } else if (produtoSelecionado) {
-        await produtoService.atualizarProduto(produtoSelecionado.id, formData);
+        await produtoService.atualizarProduto(produtoSelecionado.id, payload);
         setSuccess('Produto atualizado com sucesso!');
       }
       
       setShowModal(false);
       carregarProdutos();
     } catch (err: any) {
-      setError(err.response?.data?.message || 'Erro ao salvar produto');
+      const errorData = err.response?.data;
+      
+      if (errorData && typeof errorData === 'object' && !errorData.message) {
+        setValidationErrors(errorData);
+        setError('Preencha os campos obrigatórios corretamente');
+      } 
+      else if (errorData?.message && errorData.message.includes('Sugestão:')) {
+        const parts = errorData.message.split('Sugestão:');
+        setError(parts[0].trim());
+        setCodigoSugestao(parts[1].trim());
+      }
+      else {
+        setError(errorData?.message || errorData?.error || err.message || 'Erro ao salvar produto');
+      }
     } finally {
       setLoading(false);
     }
   };
 
   const handleReabastecer = async () => {
-    if (!produtoSelecionado || quantidadeReabastecer <= 0) {
-      setError('Quantidade deve ser maior que zero');
+    setReabastecerError('');
+    
+    if (!produtoSelecionado) {
+      return;
+    }
+    
+    if (!quantidadeReabastecer || quantidadeReabastecer <= 0) {
+      setReabastecerError('Informe uma quantidade válida (maior que zero)');
       return;
     }
 
@@ -161,7 +217,7 @@ const GestaoProdutos: React.FC = () => {
       setShowReabastecerModal(false);
       carregarProdutos();
     } catch (err: any) {
-      setError(err.response?.data?.message || 'Erro ao reabastecer estoque');
+      setReabastecerError(err.response?.data?.message || 'Erro ao reabastecer estoque');
     } finally {
       setLoading(false);
     }
@@ -422,21 +478,60 @@ const GestaoProdutos: React.FC = () => {
                   <Form.Control
                     type="text"
                     value={formData.nome}
-                    onChange={(e) => setFormData({ ...formData, nome: e.target.value })}
-                    required
+                    onChange={(e) => {
+                      setFormData({ ...formData, nome: e.target.value });
+                      if (validationErrors.nome) {
+                        setValidationErrors(prev => ({ ...prev, nome: '' }));
+                      }
+                    }}
+                    isInvalid={!!validationErrors.nome}
                     placeholder="Ex: Pastilha de freio Dianteira"
                   />
+                  <Form.Control.Feedback type="invalid">
+                    {validationErrors.nome}
+                  </Form.Control.Feedback>
                 </Form.Group>
               </Col>
               <Col md={6}>
                 <Form.Group className="mb-3">
-                  <Form.Label>Código (SKU)</Form.Label>
+                  <Form.Label>Código (SKU) *</Form.Label>
                   <Form.Control
                     type="text"
                     value={formData.codigo}
-                    onChange={(e) => setFormData({ ...formData, codigo: e.target.value })}
+                    onChange={(e) => {
+                      const upper = e.target.value.toUpperCase();
+                      setFormData({ ...formData, codigo: upper });
+                      setCodigoSugestao('');
+                      if (validationErrors.codigo) {
+                        setValidationErrors(prev => ({ ...prev, codigo: '' }));
+                      }
+                    }}
+                    isInvalid={!!validationErrors.codigo}
                     placeholder="Ex: PAST-001"
                   />
+                  <Form.Control.Feedback type="invalid">
+                    {validationErrors.codigo}
+                  </Form.Control.Feedback>
+                  {codigoSugestao && (
+                    <div className="mt-2">
+                      <small className="text-primary">
+                        <i className="fas fa-lightbulb me-1"></i>
+                        Sugestão: <strong>{codigoSugestao}</strong>
+                        <Button 
+                          variant="link" 
+                          size="sm" 
+                          className="p-0 ms-2"
+                          onClick={() => {
+                            setFormData({ ...formData, codigo: codigoSugestao });
+                            setCodigoSugestao('');
+                            setError('');
+                          }}
+                        >
+                          Usar este código
+                        </Button>
+                      </small>
+                    </div>
+                  )}
                 </Form.Group>
               </Col>
             </Row>
@@ -462,9 +557,17 @@ const GestaoProdutos: React.FC = () => {
                       type="number"
                       step="0.01"
                       value={formData.precoAtual}
-                      onChange={(e) => setFormData({ ...formData, precoAtual: parseFloat(e.target.value) })}
-                      required
+                      onChange={(e) => {
+                        setFormData({ ...formData, precoAtual: parseFloat(e.target.value) || 0 });
+                        if (validationErrors.precoAtual) {
+                          setValidationErrors(prev => ({ ...prev, precoAtual: '' }));
+                        }
+                      }}
+                      isInvalid={!!validationErrors.precoAtual}
                     />
+                    <Form.Control.Feedback type="invalid">
+                      {validationErrors.precoAtual}
+                    </Form.Control.Feedback>
                   </InputGroup>
                 </Form.Group>
               </Col>
@@ -474,9 +577,24 @@ const GestaoProdutos: React.FC = () => {
                   <Form.Control
                     type="number"
                     value={formData.estoqueAtual}
-                    onChange={(e) => setFormData({ ...formData, estoqueAtual: parseInt(e.target.value) })}
-                    required
+                    onChange={(e) => {
+                      setFormData({ ...formData, estoqueAtual: parseInt(e.target.value) || 0 });
+                      if (validationErrors.estoqueAtual) {
+                        setValidationErrors(prev => ({ ...prev, estoqueAtual: '' }));
+                      }
+                    }}
+                    isInvalid={!!validationErrors.estoqueAtual}
+                    disabled={modalMode === 'edit'}
                   />
+                  <Form.Control.Feedback type="invalid">
+                    {validationErrors.estoqueAtual}
+                  </Form.Control.Feedback>
+                  {modalMode === 'edit' && (
+                    <Form.Text className="text-muted">
+                      <i className="fas fa-info-circle me-1"></i>
+                      Use a opção "Reabastecer" para alterar o estoque
+                    </Form.Text>
+                  )}
                 </Form.Group>
               </Col>
             </Row>
@@ -525,10 +643,20 @@ const GestaoProdutos: React.FC = () => {
                 <Form.Control
                   type="number"
                   min="1"
-                  value={quantidadeReabastecer}
-                  onChange={(e) => setQuantidadeReabastecer(parseInt(e.target.value))}
+                  value={quantidadeReabastecer || ''}
+                  onChange={(e) => {
+                    const valor = parseInt(e.target.value) || 0;
+                    setQuantidadeReabastecer(valor);
+                    if (reabastecerError) {
+                      setReabastecerError('');
+                    }
+                  }}
                   placeholder="Digite a quantidade"
+                  isInvalid={!!reabastecerError}
                 />
+                <Form.Control.Feedback type="invalid">
+                  {reabastecerError}
+                </Form.Control.Feedback>
               </Form.Group>
 
               {quantidadeReabastecer > 0 && (

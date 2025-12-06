@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Container, Row, Col, Form, Button, Card, Toast, ToastContainer } from 'react-bootstrap';
+import { Container, Row, Col, Form, Button, Card, Toast, ToastContainer, InputGroup } from 'react-bootstrap';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import Layout from '../../components/layout/Layout';
@@ -14,6 +14,8 @@ const Register: React.FC = () => {
     email: '',
     telefone: '',
   });
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<{[key: string]: string}>({});
@@ -39,7 +41,11 @@ const Register: React.FC = () => {
         break;
       case 'password':
         if (!value) errors.password = 'A senha é obrigatória';
-        else if (value.length < 6) errors.password = 'A senha deve ter pelo menos 6 caracteres';
+        else if (value.length < 8) errors.password = 'A senha deve ter pelo menos 8 caracteres';
+        else if (!/(?=.*[A-Z])/.test(value)) errors.password = 'A senha deve conter ao menos uma letra maiúscula';
+        else if (!/(?=.*[a-z])/.test(value)) errors.password = 'A senha deve conter ao menos uma letra minúscula';
+        else if (!/(?=.*\d)/.test(value)) errors.password = 'A senha deve conter ao menos um número';
+        else if (!/(?=.*[^A-Za-z0-9])/.test(value)) errors.password = 'A senha deve conter ao menos um caractere especial';
         break;
       case 'confirmPassword':
         if (!value) errors.confirmPassword = 'Confirme a senha';
@@ -58,10 +64,16 @@ const Register: React.FC = () => {
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    setFormData({ ...formData, [name]: value });
+    
+    let newValue = value;
+    if (name === 'telefone') {
+      newValue = applyPhoneMask(value);
+    }
+    
+    setFormData({ ...formData, [name]: newValue });
     
     if (touched[name]) {
-      const errors = validateField(name, value);
+      const errors = validateField(name, newValue);
       if (errors[name]) {
         setFieldErrors({ ...fieldErrors, [name]: errors[name] });
       } else {
@@ -80,6 +92,20 @@ const Register: React.FC = () => {
         delete copy.confirmPassword;
         setFieldErrors(copy);
       }
+    }
+  };
+
+  const applyPhoneMask = (value: string): string => {
+    const numbers = value.replace(/\D/g, '');
+    
+    if (numbers.length <= 2) {
+      return numbers;
+    } else if (numbers.length <= 6) {
+      return `(${numbers.slice(0, 2)}) ${numbers.slice(2)}`;
+    } else if (numbers.length <= 10) {
+      return `(${numbers.slice(0, 2)}) ${numbers.slice(2, 6)}-${numbers.slice(6)}`;
+    } else {
+      return `(${numbers.slice(0, 2)}) ${numbers.slice(2, 7)}-${numbers.slice(7, 11)}`;
     }
   };
 
@@ -120,7 +146,13 @@ const Register: React.FC = () => {
       });
       navigate('/login');
     } catch (err: any) {
-      setError(err.response?.data?.message || 'Erro ao criar conta. Tente novamente.');
+      const respData = err.response?.data;
+      if (respData && typeof respData === 'object') {
+        setFieldErrors(respData as {[key: string]: string});
+        setError('Por favor, corrija os erros no formulário');
+      } else {
+        setError(respData?.message || 'Erro ao criar conta. Tente novamente.');
+      }
     } finally {
       setLoading(false);
     }
@@ -182,7 +214,7 @@ const Register: React.FC = () => {
                       <Form.Group className="mb-3">
                         <Form.Label>Email *</Form.Label>
                         <Form.Control
-                          type="email"
+                          type="text"
                           name="email"
                           placeholder="seu@email.com"
                           value={formData.email}
@@ -204,6 +236,7 @@ const Register: React.FC = () => {
                           placeholder="(11) 99999-9999"
                           value={formData.telefone}
                           onChange={handleChange}
+                          maxLength={15}
                           className={styles.input}
                         />
                       </Form.Group>
@@ -212,34 +245,44 @@ const Register: React.FC = () => {
 
                   <Row>
                     <Col md={6}>
-                      <Form.Group className="mb-3">
-                        <Form.Label>Senha *</Form.Label>
-                        <Form.Control
-                          type="password"
-                          name="password"
-                          placeholder="Mínimo 6 caracteres"
-                          value={formData.password}
-                          onChange={handleChange}
-                          onBlur={() => handleBlur('password')}
-                          className={`${styles.input} ${fieldErrors.password && touched.password ? styles.inputError : ''}`}
-                        />
-                        {fieldErrors.password && touched.password && (
-                          <div className={styles.errorMessage}>{fieldErrors.password}</div>
-                        )}
-                      </Form.Group>
+                        <Form.Group className="mb-3">
+                          <Form.Label>Senha *</Form.Label>
+                          <InputGroup>
+                            <Form.Control
+                              type={showPassword ? 'text' : 'password'}
+                              name="password"
+                              placeholder="Mínimo 8 caracteres"
+                              value={formData.password}
+                              onChange={handleChange}
+                              onBlur={() => handleBlur('password')}
+                              className={`${styles.input} ${fieldErrors.password && touched.password ? styles.inputError : ''}`}
+                            />
+                            <Button variant="outline-secondary" type="button" onClick={() => setShowPassword(s => !s)} className={styles.iconToggle}>
+                              <i className={`fas ${showPassword ? 'fa-eye-slash' : 'fa-eye'}`} aria-hidden="true"></i>
+                            </Button>
+                          </InputGroup>
+                          {fieldErrors.password && touched.password && (
+                            <div className={styles.errorMessage}>{fieldErrors.password}</div>
+                          )}
+                        </Form.Group>
                     </Col>
                     <Col md={6}>
                       <Form.Group className="mb-3">
                         <Form.Label>Confirmar Senha *</Form.Label>
-                        <Form.Control
-                          type="password"
-                          name="confirmPassword"
-                          placeholder="Digite a senha novamente"
-                          value={formData.confirmPassword}
-                          onChange={handleChange}
-                          onBlur={() => handleBlur('confirmPassword')}
-                          className={`${styles.input} ${fieldErrors.confirmPassword && touched.confirmPassword ? styles.inputError : ''}`}
-                        />
+                        <InputGroup>
+                          <Form.Control
+                            type={showConfirmPassword ? 'text' : 'password'}
+                            name="confirmPassword"
+                            placeholder="Digite a senha novamente"
+                            value={formData.confirmPassword}
+                            onChange={handleChange}
+                            onBlur={() => handleBlur('confirmPassword')}
+                            className={`${styles.input} ${fieldErrors.confirmPassword && touched.confirmPassword ? styles.inputError : ''}`}
+                          />
+                          <Button variant="outline-secondary" type="button" onClick={() => setShowConfirmPassword(s => !s)} className={styles.iconToggle}>
+                            <i className={`fas ${showConfirmPassword ? 'fa-eye-slash' : 'fa-eye'}`} aria-hidden="true"></i>
+                          </Button>
+                        </InputGroup>
                         {fieldErrors.confirmPassword && touched.confirmPassword && (
                           <div className={styles.errorMessage}>{fieldErrors.confirmPassword}</div>
                         )}

@@ -14,6 +14,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -29,9 +31,13 @@ public class Usuario {
     private Long id;
 
     @Column(unique = true, nullable = false)
+    @NotBlank
+    @Size(min = 3, max = 50)
     private String username;
 
     @Column(nullable = false)
+    @NotBlank
+    @Size(min = 8)
     private String password;
 
     @Enumerated(EnumType.STRING)

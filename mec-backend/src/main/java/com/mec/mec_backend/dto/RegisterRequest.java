@@ -4,6 +4,7 @@ import com.mec.mec_backend.model.Role;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
@@ -14,7 +15,9 @@ public class RegisterRequest {
     private String username;
 
     @NotBlank(message = "Password é obrigatório")
-    @Size(min = 6, message = "Password deve ter no mínimo 6 caracteres")
+    @Size(min = 8, message = "Password deve ter no mínimo 8 caracteres")
+            @Pattern(regexp = "^(?=.*[A-Z])(?=.*[a-z])(?=.*\\d)(?=.*[^A-Za-z0-9]).+$",
+                message = "Senha deve conter ao menos uma letra maiúscula, uma letra minúscula, um número e um caractere especial")
     private String password;
 
     @NotBlank(message = "Nome é obrigatório")

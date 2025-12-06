@@ -1,6 +1,6 @@
 import React from 'react';
 import { Navbar, Nav, Container, NavDropdown } from 'react-bootstrap';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import styles from './Header.module.css';
 import logoMasterCar from '../../assets/images/logoMasterCar.png';
@@ -8,6 +8,9 @@ import logoMasterCar from '../../assets/images/logoMasterCar.png';
 const Header: React.FC = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const hidePublicLinks = location.pathname === '/login' || location.pathname === '/register';
 
   const handleLogout = () => {
     logout();
@@ -24,10 +27,8 @@ const Header: React.FC = () => {
         <Navbar.Collapse id="basic-navbar-nav">
           <Nav className="ms-auto align-items-center">
             {user ? (
-              // Menu para usuários autenticados
               <>
                 {user.role === 'CLIENTE' ? (
-                  // Menu específico para CLIENTE
                   <>
                     <Nav.Link as={Link} to="/meus-servicos" className={styles.navLink}>
                       <i className="fas fa-clipboard-list"></i> Meus Serviços
@@ -40,7 +41,6 @@ const Header: React.FC = () => {
                     </Nav.Link>
                   </>
                 ) : (
-                  // Menu para GERENTE e MECANICO
                   <Nav.Link as={Link} to="/dashboard" className={styles.navLink}>
                     <i className="fas fa-home"></i> Dashboard
                   </Nav.Link>
@@ -66,12 +66,15 @@ const Header: React.FC = () => {
                 </NavDropdown>
               </>
             ) : (
-              // Menu para visitantes não autenticados
               <>
-                <Nav.Link href="#home" className={styles.navLink}><i className="fas fa-home"></i> Início</Nav.Link>
-                <Nav.Link href="#services" className={styles.navLink}><i className="fas fa-tools"></i> Serviços</Nav.Link>
-                <Nav.Link href="#about" className={styles.navLink}><i className="fas fa-info-circle"></i> Sobre Nós</Nav.Link>
-                <Nav.Link href="#contact" className={styles.navLink}><i className="fas fa-phone"></i> Contato</Nav.Link>
+                <Nav.Link as={Link} to="/" className={styles.navLink}><i className="fas fa-home"></i> Início</Nav.Link>
+                {!hidePublicLinks && (
+                  <>
+                    <Nav.Link href="#services" className={styles.navLink}><i className="fas fa-tools"></i> Serviços</Nav.Link>
+                    <Nav.Link href="#about" className={styles.navLink}><i className="fas fa-info-circle"></i> Sobre Nós</Nav.Link>
+                    <Nav.Link href="#contact" className={styles.navLink}><i className="fas fa-phone"></i> Contato</Nav.Link>
+                  </>
+                )}
                 <Link to="/login" className={`${styles.btnLogin} btn btn-primary`}><i className="fas fa-sign-in-alt"></i> Login</Link>
               </>
             )}

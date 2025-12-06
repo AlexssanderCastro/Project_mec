@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Toast, ToastContainer } from 'react-bootstrap';
 import styles from './Agendar.module.css';
 import { agendamentoService } from '../../services/agendamentoService';
 import { veiculoService } from '../../services/veiculoService';
@@ -29,6 +30,10 @@ const Agendar: React.FC = () => {
   const [step, setStep] = useState<'service'|'date'|'time'|'confirm'>('service');
   const [clientName, setClientName] = useState('');
   const [clientPhone, setClientPhone] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<{[key: string]: string}>({});
+  const [touched, setTouched] = useState<{[key: string]: boolean}>({});
+  const [showErrorToast, setShowErrorToast] = useState(false);
+  const [errorToastMessage, setErrorToastMessage] = useState('');
 
   const location = useLocation();
   const search = new URLSearchParams(location.search);
@@ -96,27 +101,45 @@ const Agendar: React.FC = () => {
   const selectDay = (d:number) => {
     const dt = new Date(current.getFullYear(), current.getMonth(), d);
     const iso = formatDate(dt);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    dt.setHours(0, 0, 0, 0);
+    const isPastOrToday = dt <= today;
     const isWeekend = dt.getDay()===0 || dt.getDay()===6;
     const cnt = availability[iso] || 0;
+    if (isPastOrToday) return;
     if (isWeekend) return;
     if (cnt >= 5) return;
     setSelectedDate(dt);
     setSelectedTime(null);
     setMessage('');
+    setFieldErrors({});
     setStep('time');
   };
 
   const submit = async () => {
-    if (!selectedDate) return setMessage('Selecione uma data');
-    if (!selectedTime) return setMessage('Selecione um horário');
-    if (!selectedVeiculo) return setMessage('Selecione um veículo');
-    if (!serviceType) return setMessage('Informe o tipo de serviço');
+    setTouched({serviceType: true, selectedCliente: true, selectedVeiculo: true});
+    
+    const errors: {[key: string]: string} = {};
+    if (!selectedDate) errors.selectedDate = 'Selecione uma data';
+    if (!selectedTime) errors.selectedTime = 'Selecione um horário';
+    if (!selectedVeiculo) errors.selectedVeiculo = 'Selecione um veículo';
+    if (!serviceType) errors.serviceType = 'Informe o tipo de serviço';
+    if (isManager && !selectedCliente) errors.selectedCliente = 'Selecione um cliente';
+    
+    setFieldErrors(errors);
+    
+    if (Object.keys(errors).length > 0) {
+      setErrorToastMessage('Preencha todos os campos obrigatórios');
+      setShowErrorToast(true);
+      return;
+    }
+    
     setLoading(true); setMessage('');
     try {
         const localDate = formatDate(selectedDate);
         const payload: any = { veiculoId: selectedVeiculo, tipoServico: serviceType, dataAgendada: `${localDate}T${selectedTime}:00` };
       if (isManager) {
-        if (!selectedCliente) return setMessage('Selecione um cliente');
         payload.clienteId = selectedCliente;
         await agendamentoService.criarPorGerente(payload);
       } else {
@@ -130,15 +153,48 @@ const Agendar: React.FC = () => {
       }
       return;
     } catch (err: any) {
-      setMessage(err?.response?.data?.message || 'Erro ao criar agendamento');
+      const errorMsg = err?.response?.data?.message || 'Erro ao criar agendamento';
+      setErrorToastMessage(errorMsg);
+      setShowErrorToast(true);
+      
+      if (err?.response?.data?.errors) {
+        const backendErrors: {[key: string]: string} = {};
+        Object.keys(err.response.data.errors).forEach(field => {
+          backendErrors[field] = err.response.data.errors[field];
+        });
+        setFieldErrors({...fieldErrors, ...backendErrors});
+      }
     } finally { setLoading(false); }
   };
 
 
   const nextToDate = () => {
-    if (!serviceType) return setMessage('Por favor, selecione um serviço');
+    setTouched({...touched, serviceType: true});
+    if (isManager) {
+      setTouched({...touched, serviceType: true, selectedCliente: true});
+    }
+    
+    const errors: {[key: string]: string} = {};
+    if (!serviceType) errors.serviceType = 'Por favor, selecione um serviço';
+    if (isManager && !selectedCliente) errors.selectedCliente = 'Por favor, selecione um cliente';
+    
+    setFieldErrors(errors);
+    
+    if (Object.keys(errors).length > 0) {
+      setMessage('Preencha todos os campos obrigatórios');
+      return;
+    }
+    
     setMessage('');
     setStep('date');
+  };
+
+  const validateConfirmStep = () => {
+    setTouched({...touched, selectedVeiculo: true});
+    const errors: {[key: string]: string} = {};
+    if (!selectedVeiculo) errors.selectedVeiculo = 'Por favor, selecione um veículo';
+    setFieldErrors(errors);
+    return Object.keys(errors).length === 0;
   };
 
   const back = () => {
@@ -178,12 +234,17 @@ const Agendar: React.FC = () => {
                 if (!d) return <td key={i} className={styles.disabled}></td>;
                 const dt = new Date(y,m,d);
                 const iso = formatDate(dt);
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                dt.setHours(0, 0, 0, 0);
+                const isPastOrToday = dt <= today;
                 const cnt = availability[iso] || 0;
                 const isWeekend = dt.getDay()===0 || dt.getDay()===6;
                 const isToday = formatDate(dt)===formatDate(new Date());
                 const isSelected = selectedDate && formatDate(selectedDate)===iso;
                 const cls = [styles.day];
-                if (isWeekend) cls.push(styles.weekend);
+                if (isPastOrToday) cls.push(styles.past);
+                else if (isWeekend) cls.push(styles.weekend);
                 else if (cnt>=5) cls.push(styles.booked);
                 else cls.push(styles.available);
                 if (isToday) cls.push(styles.today);
@@ -222,7 +283,12 @@ const Agendar: React.FC = () => {
               </div>
 
               <div className={styles.serviceContainer}>
-                <select className={styles.serviceSelect} value={serviceType} onChange={e=>setServiceType(e.target.value)}>
+                <select 
+                  className={`${styles.serviceSelect} ${fieldErrors.serviceType && touched.serviceType ? styles.errorInput : ''}`}
+                  value={serviceType} 
+                  onChange={e=>{ setServiceType(e.target.value); setFieldErrors({...fieldErrors, serviceType: ''}); }}
+                  onBlur={() => setTouched({...touched, serviceType: true})}
+                >
                   <option value="">Selecione um serviço</option>
                   <option value="manutencao-preventiva">Manutenção Preventiva</option>
                   <option value="revisao-completa">Revisão Completa</option>
@@ -232,14 +298,30 @@ const Agendar: React.FC = () => {
                   <option value="suspensao">Suspensão</option>
                   <option value="diagnostico">Diagnóstico Eletrônico</option>
                 </select>
+                {fieldErrors.serviceType && touched.serviceType && (
+                  <div className={styles.errorMessage}>{fieldErrors.serviceType}</div>
+                )}
 
                 {isManager && (
                   <div style={{marginTop:12}}>
-                    <label style={{display:'block',marginBottom:6,color:'#475569',fontWeight:600}}>Cliente</label>
-                    <select className={styles.serviceSelect} value={selectedCliente||''} onChange={(e)=>{ const id = e.target.value ? Number(e.target.value) : undefined; setSelectedCliente(id); if (id) loadVeiculos(id); }}>
+                    <label style={{display:'block',marginBottom:6,color:'#475569',fontWeight:600}}>Cliente *</label>
+                    <select 
+                      className={`${styles.serviceSelect} ${fieldErrors.selectedCliente && touched.selectedCliente ? styles.errorInput : ''}`}
+                      value={selectedCliente||''} 
+                      onChange={(e)=>{ 
+                        const id = e.target.value ? Number(e.target.value) : undefined; 
+                        setSelectedCliente(id); 
+                        if (id) loadVeiculos(id);
+                        setFieldErrors({...fieldErrors, selectedCliente: ''});
+                      }}
+                      onBlur={() => setTouched({...touched, selectedCliente: true})}
+                    >
                       <option value="">Selecione um cliente</option>
                       {clientes.map(c=> <option key={c.id} value={c.id}>{c.nome} — {c.email}</option>)}
                     </select>
+                    {fieldErrors.selectedCliente && touched.selectedCliente && (
+                      <div className={styles.errorMessage}>{fieldErrors.selectedCliente}</div>
+                    )}
                   </div>
                 )}
 
@@ -308,11 +390,22 @@ const Agendar: React.FC = () => {
                 </div>
 
                 <div className={styles.formGroup}>
-                  <label>Veículo</label>
-                  <select value={selectedVeiculo||''} onChange={(e)=>setSelectedVeiculo(e.target.value?Number(e.target.value):undefined)}>
+                  <label>Veículo *</label>
+                  <select 
+                    className={fieldErrors.selectedVeiculo && touched.selectedVeiculo ? styles.errorInput : ''}
+                    value={selectedVeiculo||''} 
+                    onChange={(e)=>{ 
+                      setSelectedVeiculo(e.target.value?Number(e.target.value):undefined);
+                      setFieldErrors({...fieldErrors, selectedVeiculo: ''});
+                    }}
+                    onBlur={() => setTouched({...touched, selectedVeiculo: true})}
+                  >
                     <option value="">Selecione um veículo</option>
                     {veiculos.map(v=> <option key={v.id} value={v.id}>{v.placa} — {v.marca} {v.modelo}</option>)}
                   </select>
+                  {fieldErrors.selectedVeiculo && touched.selectedVeiculo && (
+                    <div className={styles.errorMessage}>{fieldErrors.selectedVeiculo}</div>
+                  )}
                 </div>
 
                 {!isManager && (
@@ -329,15 +422,28 @@ const Agendar: React.FC = () => {
                 )}
 
                 <div style={{marginTop:12}}>
-                  <button className={`${styles.btn} ${styles.btnPrimary}`} onClick={submit} disabled={loading}>{loading ? 'Agendando...' : 'Confirmar Agendamento'}</button>
+                  <button 
+                    className={`${styles.btn} ${styles.btnPrimary}`} 
+                    onClick={() => { if (validateConfirmStep()) submit(); }} 
+                    disabled={loading}
+                  >
+                    {loading ? 'Agendando...' : 'Confirmar Agendamento'}
+                  </button>
                 </div>
-
-                {message && <div className={styles.message}>{message}</div>}
               </div>
             </div>
           )}
         </div>
       </div>
+
+      <ToastContainer position="top-end" className="p-3" style={{ zIndex: 9999 }}>
+        <Toast show={showErrorToast} onClose={() => setShowErrorToast(false)} autohide delay={6000} bg="danger">
+          <Toast.Header>
+            <strong className="me-auto">Erro</strong>
+          </Toast.Header>
+          <Toast.Body className="text-white">{errorToastMessage}</Toast.Body>
+        </Toast>
+      </ToastContainer>
     </div>
   );
 };

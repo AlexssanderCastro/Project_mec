@@ -29,6 +29,7 @@ const CadastroFuncionario: React.FC = () => {
   const [userToDeactivate, setUserToDeactivate] = useState<number | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [touched, setTouched] = useState<Record<string, boolean>>({});
+  const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
     loadFuncionarios();
@@ -45,9 +46,30 @@ const CadastroFuncionario: React.FC = () => {
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
-    setFormData({ ...formData, [name]: value });
+    
+    if (name === 'telefone') {
+      const masked = applyPhoneMask(value);
+      setFormData({ ...formData, [name]: masked });
+    } else {
+      setFormData({ ...formData, [name]: value });
+    }
+    
     if (touched[name] && fieldErrors[name]) {
       setFieldErrors({ ...fieldErrors, [name]: '' });
+    }
+  };
+
+  const applyPhoneMask = (value: string): string => {
+    const numbers = value.replace(/\D/g, '');
+    
+    if (numbers.length <= 2) {
+      return numbers;
+    } else if (numbers.length <= 6) {
+      return `(${numbers.slice(0, 2)}) ${numbers.slice(2)}`;
+    } else if (numbers.length <= 10) {
+      return `(${numbers.slice(0, 2)}) ${numbers.slice(2, 6)}-${numbers.slice(6)}`;
+    } else {
+      return `(${numbers.slice(0, 2)}) ${numbers.slice(2, 7)}-${numbers.slice(7, 11)}`;
     }
   };
 
@@ -60,19 +82,48 @@ const CadastroFuncionario: React.FC = () => {
 
     if (!formData.nome.trim()) {
       errors.nome = 'Nome é obrigatório';
+    } else if (formData.nome.trim().length < 3) {
+      errors.nome = 'Nome deve ter pelo menos 3 caracteres';
     }
+    
     if (!formData.username.trim()) {
       errors.username = 'Usuário é obrigatório';
+    } else if (formData.username.trim().length < 3) {
+      errors.username = 'Usuário deve ter pelo menos 3 caracteres';
+    } else if (!/^[a-zA-Z0-9._-]+$/.test(formData.username)) {
+      errors.username = 'Usuário deve conter apenas letras, números, ponto, hífen ou underscore';
     }
+    
     if (!formData.email.trim()) {
       errors.email = 'Email é obrigatório';
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
       errors.email = 'Email inválido';
     }
+    
+    if (!formData.telefone || !formData.telefone.trim()) {
+      errors.telefone = 'Telefone é obrigatório';
+    } else if (!/^\([0-9]{2}\) [0-9]{4,5}-[0-9]{4}$/.test(formData.telefone)) {
+      errors.telefone = 'Telefone deve estar no formato (XX) XXXXX-XXXX';
+    }
+    
     if (modalMode === 'create' && !formData.password.trim()) {
       errors.password = 'Senha é obrigatória';
-    } else if (formData.password && formData.password.length < 6) {
-      errors.password = 'Senha deve ter no mínimo 6 caracteres';
+    } else if (formData.password && formData.password.length > 0) {
+      if (formData.password.length < 8) {
+        errors.password = 'Senha deve ter no mínimo 8 caracteres';
+      } else if (!/(?=.*[a-z])/.test(formData.password)) {
+        errors.password = 'Senha deve conter pelo menos 1 letra minúscula';
+      } else if (!/(?=.*[A-Z])/.test(formData.password)) {
+        errors.password = 'Senha deve conter pelo menos 1 letra maiúscula';
+      } else if (!/(?=.*\d)/.test(formData.password)) {
+        errors.password = 'Senha deve conter pelo menos 1 número';
+      } else if (!/(?=.*[^A-Za-z0-9])/.test(formData.password)) {
+        errors.password = 'Senha deve conter pelo menos 1 caractere especial';
+      }
+    }
+    
+    if (formData.salario && formData.salario <= 0) {
+      errors.salario = 'Salário deve ser um valor positivo';
     }
 
     setFieldErrors(errors);
@@ -120,15 +171,22 @@ const CadastroFuncionario: React.FC = () => {
         loadFuncionarios();
       }
     } catch (err: any) {
-      if (err.response?.data?.errors) {
+      const errorData = err.response?.data;
+      
+      if (errorData && typeof errorData === 'object' && !errorData.message && !errorData.error) {
+        setFieldErrors(errorData);
+        setError('Corrija os campos marcados em vermelho');
+      }
+      else if (errorData?.errors && Array.isArray(errorData.errors)) {
         const errors: Record<string, string> = {};
-        err.response.data.errors.forEach((error: any) => {
+        errorData.errors.forEach((error: any) => {
           errors[error.field] = error.message;
         });
         setFieldErrors(errors);
-      } else {
-        
-        setError(err.response?.data?.message || 'Erro ao processar operação');
+        setError('Corrija os campos marcados em vermelho');
+      }
+      else {
+        setError(errorData?.message || errorData?.error || err.message || 'Erro ao processar operação');
       }
     } finally {
       setLoading(false);
@@ -315,14 +373,11 @@ const CadastroFuncionario: React.FC = () => {
                       onChange={handleChange}
                       onBlur={() => handleBlur('nome')}
                       placeholder="Ex: João da Silva"
-                      className={touched.nome && fieldErrors.nome ? 'is-invalid' : ''}
+                      isInvalid={touched.nome && !!fieldErrors.nome}
                     />
-                    {touched.nome && fieldErrors.nome && (
-                      <div className="invalid-feedback d-block">
-                        <i className="fas fa-exclamation-circle me-1"></i>
-                        {fieldErrors.nome}
-                      </div>
-                    )}
+                    <Form.Control.Feedback type="invalid">
+                      {fieldErrors.nome}
+                    </Form.Control.Feedback>
                   </Form.Group>
                 </Col>
                 <Col md={6}>
@@ -335,14 +390,11 @@ const CadastroFuncionario: React.FC = () => {
                       onChange={handleChange}
                       onBlur={() => handleBlur('username')}
                       placeholder="Ex: joaosilva"
-                      className={touched.username && fieldErrors.username ? 'is-invalid' : ''}
+                      isInvalid={touched.username && !!fieldErrors.username}
                     />
-                    {touched.username && fieldErrors.username && (
-                      <div className="invalid-feedback d-block">
-                        <i className="fas fa-exclamation-circle me-1"></i>
-                        {fieldErrors.username}
-                      </div>
-                    )}
+                    <Form.Control.Feedback type="invalid">
+                      {fieldErrors.username}
+                    </Form.Control.Feedback>
                   </Form.Group>
                 </Col>
               </Row>
@@ -352,25 +404,22 @@ const CadastroFuncionario: React.FC = () => {
                   <Form.Group className="mb-3">
                     <Form.Label>Email *</Form.Label>
                     <Form.Control 
-                      type="email" 
+                      type="text" 
                       name="email" 
                       value={formData.email} 
                       onChange={handleChange}
                       onBlur={() => handleBlur('email')}
                       placeholder="exemplo@email.com"
-                      className={touched.email && fieldErrors.email ? 'is-invalid' : ''}
+                      isInvalid={touched.email && !!fieldErrors.email}
                     />
-                    {touched.email && fieldErrors.email && (
-                      <div className="invalid-feedback d-block">
-                        <i className="fas fa-exclamation-circle me-1"></i>
-                        {fieldErrors.email}
-                      </div>
-                    )}
+                    <Form.Control.Feedback type="invalid">
+                      {fieldErrors.email}
+                    </Form.Control.Feedback>
                   </Form.Group>
                 </Col>
                 <Col md={6}>
                   <Form.Group className="mb-3">
-                    <Form.Label>Telefone</Form.Label>
+                    <Form.Label>Telefone *</Form.Label>
                     <Form.Control 
                       type="tel" 
                       name="telefone" 
@@ -378,14 +427,12 @@ const CadastroFuncionario: React.FC = () => {
                       onChange={handleChange}
                       onBlur={() => handleBlur('telefone')}
                       placeholder="(11) 99999-9999"
-                      className={touched.telefone && fieldErrors.telefone ? 'is-invalid' : ''}
+                      maxLength={15}
+                      isInvalid={touched.telefone && !!fieldErrors.telefone}
                     />
-                    {touched.telefone && fieldErrors.telefone && (
-                      <div className="invalid-feedback d-block">
-                        <i className="fas fa-exclamation-circle me-1"></i>
-                        {fieldErrors.telefone}
-                      </div>
-                    )}
+                    <Form.Control.Feedback type="invalid">
+                      {fieldErrors.telefone}
+                    </Form.Control.Feedback>
                   </Form.Group>
                 </Col>
               </Row>
@@ -394,20 +441,34 @@ const CadastroFuncionario: React.FC = () => {
                 <Col md={6}>
                   <Form.Group className="mb-3">
                     <Form.Label>Senha {modalMode === 'create' ? '*' : '(deixe vazio para manter)'}</Form.Label>
-                    <Form.Control 
-                      type="password" 
-                      name="password" 
-                      value={formData.password} 
-                      onChange={handleChange}
-                      onBlur={() => handleBlur('password')}
-                      placeholder="Mínimo 6 caracteres"
-                      className={touched.password && fieldErrors.password ? 'is-invalid' : ''}
-                    />
-                    {touched.password && fieldErrors.password && (
-                      <div className="invalid-feedback d-block">
-                        <i className="fas fa-exclamation-circle me-1"></i>
+                    <InputGroup>
+                      <Form.Control 
+                        type={showPassword ? 'text' : 'password'}
+                        name="password" 
+                        value={formData.password} 
+                        onChange={handleChange}
+                        onBlur={() => handleBlur('password')}
+                        placeholder="Mínimo 8 caracteres"
+                        isInvalid={touched.password && !!fieldErrors.password}
+                      />
+                      <Button 
+                        variant="outline-secondary" 
+                        onClick={() => setShowPassword(!showPassword)}
+                        type="button"
+                      >
+                        <i className={`fas ${showPassword ? 'fa-eye-slash' : 'fa-eye'}`}></i>
+                      </Button>
+                      <Form.Control.Feedback type="invalid">
                         {fieldErrors.password}
-                      </div>
+                      </Form.Control.Feedback>
+                    </InputGroup>
+                    {modalMode === 'create' && (
+                      <Form.Text className="text-muted">
+                        <small>
+                          <i className="fas fa-info-circle me-1"></i>
+                          Deve conter: 1 maiúscula, 1 minúscula, 1 número e 1 caractere especial
+                        </small>
+                      </Form.Text>
                     )}
                   </Form.Group>
                 </Col>

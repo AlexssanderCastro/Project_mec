@@ -22,6 +22,9 @@ import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PositiveOrZero;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -37,6 +40,7 @@ public class Orcamento {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotNull(message = "O cliente é obrigatório")
     @ManyToOne
     @JoinColumn(name = "cliente_id", nullable = false)
     @JsonIgnoreProperties({"usuario"})
@@ -53,17 +57,22 @@ public class Orcamento {
     @OneToMany(mappedBy = "orcamento", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<ItemOrcamento> itens = new ArrayList<>();
 
+    @PositiveOrZero(message = "A mão de obra deve ser zero ou positiva")
     @Column(name = "mao_de_obra", precision = 12, scale = 2)
     private BigDecimal maoDeObra = BigDecimal.ZERO;
+    
+    @PositiveOrZero(message = "Os impostos devem ser zero ou positivos")
     @Column(name = "impostos", precision = 12, scale = 2)
     private BigDecimal impostos = BigDecimal.ZERO;
 
+    @PositiveOrZero(message = "O valor total deve ser zero ou positivo")
     @Column(name = "valor_total", precision = 12, scale = 2)
     private BigDecimal valorTotal = BigDecimal.ZERO;
 
     @Column(name = "validade")
     private LocalDateTime validade;
 
+    @Size(max = 5000, message = "O diagnóstico deve ter no máximo 5000 caracteres")
     @Column(name = "diagnostico", columnDefinition = "TEXT")
     private String diagnostico;
 

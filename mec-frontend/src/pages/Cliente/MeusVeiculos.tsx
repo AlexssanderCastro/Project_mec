@@ -131,17 +131,29 @@ const MeusVeiculos: React.FC = () => {
 
     try {
       if (modalMode === 'create') {
-        await veiculoService.cadastrarVeiculo(formData);
+        const payload = { ...formData, placa: String(formData.placa || '').toUpperCase().replace(/\s/g, '') };
+        await veiculoService.cadastrarVeiculo(payload);
         setSuccess('Veículo cadastrado com sucesso!');
       } else if (veiculoSelecionado) {
-        await veiculoService.atualizarVeiculo(veiculoSelecionado.id, formData);
+        const payload = { ...formData, placa: String(formData.placa || '').toUpperCase().replace(/\s/g, '') };
+        await veiculoService.atualizarVeiculo(veiculoSelecionado.id, payload);
         setSuccess('Veículo atualizado com sucesso!');
       }
       
       setShowModal(false);
       carregarVeiculos();
     } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Erro ao salvar veículo';
+      let errorMessage = 'Erro ao salvar veículo';
+      if (err.response?.data) {
+        if (typeof err.response.data === 'string') {
+          errorMessage = err.response.data;
+        } else if (err.response.data.message) {
+          errorMessage = err.response.data.message;
+        } else if (err.response.data.error) {
+          errorMessage = err.response.data.error;
+        }
+      }
+      
       if (errorMessage.toLowerCase().includes('placa')) {
         setFormErrors({ placa: errorMessage });
         setTouched({ ...touched, placa: true });

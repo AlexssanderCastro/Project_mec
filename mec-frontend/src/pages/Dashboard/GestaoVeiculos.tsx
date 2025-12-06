@@ -93,16 +93,7 @@ const GestaoVeiculos: React.FC = () => {
     setPage(0);
     carregarVeiculos();
   };
-
-  const handleSort = (field: string) => {
-    if (sortBy === field) {
-      setSortDir(sortDir === 'ASC' ? 'DESC' : 'ASC');
-    } else {
-      setSortBy(field);
-      setSortDir('ASC');
-    }
-    setPage(0);
-  };
+  
 
   const abrirModalCadastro = () => {
     setModalMode('create');
@@ -194,17 +185,29 @@ const GestaoVeiculos: React.FC = () => {
 
     try {
       if (modalMode === 'create') {
-        await veiculoService.cadastrarVeiculo(formData);
+        const payload = { ...formData, placa: String(formData.placa || '').toUpperCase().replace(/\s/g, '') };
+        await veiculoService.cadastrarVeiculo(payload);
         setSuccess('Veículo cadastrado com sucesso!');
       } else if (veiculoSelecionado) {
-        await veiculoService.atualizarVeiculo(veiculoSelecionado.id, formData);
+        const payload = { ...formData, placa: String(formData.placa || '').toUpperCase().replace(/\s/g, '') };
+        await veiculoService.atualizarVeiculo(veiculoSelecionado.id, payload);
         setSuccess('Veículo atualizado com sucesso!');
       }
       
       setShowModal(false);
       carregarVeiculos();
     } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Erro ao salvar veículo';
+      let errorMessage = 'Erro ao salvar veículo';
+      if (err.response?.data) {
+        if (typeof err.response.data === 'string') {
+          errorMessage = err.response.data;
+        } else if (err.response.data.message) {
+          errorMessage = err.response.data.message;
+        } else if (err.response.data.error) {
+          errorMessage = err.response.data.error;
+        }
+      }
+      
       if (errorMessage.toLowerCase().includes('placa')) {
         setFormErrors({ placa: errorMessage });
         setTouched({ ...touched, placa: true });
@@ -488,11 +491,14 @@ const GestaoVeiculos: React.FC = () => {
             <Row>
               <Col md={6}>
                 <Form.Group className="mb-3">
-                  <Form.Label>Placa *</Form.Label>
+                  <Form.Label>Placa (formato: ABC-1234) *</Form.Label>
                   <Form.Control
                     type="text"
                     value={formData.placa}
-                    onChange={(e) => setFormData({ ...formData, placa: e.target.value.toUpperCase() })}
+                    onChange={(e) => {
+                      const val = String(e.target.value || '').toUpperCase().replace(/[^A-Z0-9-]/g, '');
+                      setFormData({ ...formData, placa: val.slice(0,8) });
+                    }}
                     onBlur={() => handleBlur('placa')}
                     className={touched.placa && formErrors.placa ? styles.inputError : ''}
                     placeholder="ABC-1234 ou ABC1D23"
@@ -506,16 +512,18 @@ const GestaoVeiculos: React.FC = () => {
                   )}
                 </Form.Group>
               </Col>
+
               <Col md={6}>
                 <Form.Group className="mb-3">
                   <Form.Label>Ano *</Form.Label>
                   <Form.Control
                     type="number"
                     value={formData.ano}
-                    onChange={(e) => setFormData({ ...formData, ano: parseInt(e.target.value) })}
+                    onChange={(e) => setFormData({ ...formData, ano: Number(e.target.value) })}
                     onBlur={() => handleBlur('ano')}
                     className={touched.ano && formErrors.ano ? styles.inputError : ''}
-                    min="1900"
+                    placeholder="Ex: 2024"
+                    min={1900}
                     max={new Date().getFullYear() + 1}
                   />
                   {touched.ano && formErrors.ano && (
@@ -548,6 +556,7 @@ const GestaoVeiculos: React.FC = () => {
                   )}
                 </Form.Group>
               </Col>
+
               <Col md={6}>
                 <Form.Group className="mb-3">
                   <Form.Label>Modelo *</Form.Label>

@@ -25,4 +25,7 @@ public interface ProdutoRepository extends JpaRepository<Produto, Long> {
     Page<Produto> findByAtivoTrue(Pageable pageable);
     
     Page<Produto> findByEstoqueAtualLessThan(Integer quantidade, Pageable pageable);
+    
+    @Query("SELECT p.codigo FROM Produto p WHERE UPPER(p.codigo) LIKE UPPER(CONCAT(:base, '%'))")
+    java.util.List<String> findCodigosSimilares(@Param("base") String base);
 }

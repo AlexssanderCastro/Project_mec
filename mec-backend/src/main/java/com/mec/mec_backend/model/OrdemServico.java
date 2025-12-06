@@ -21,6 +21,8 @@ import jakarta.persistence.OneToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -36,16 +38,19 @@ public class OrdemServico {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "numero_ordem", unique = true)
+    @Size(max = 50, message = "O número da ordem deve ter no máximo 50 caracteres")
+    @Column(name = "numero_ordem", unique = true, length = 50)
     private String numeroOrdem;
 
+    @NotNull(message = "O cliente é obrigatório")
     @ManyToOne
     @JoinColumn(name = "cliente_id", nullable = false)
     @JsonIgnoreProperties({"usuario"})
     private Cliente cliente;
 
+    @NotNull(message = "O veículo é obrigatório")
     @ManyToOne
-    @JoinColumn(name = "veiculo_id")
+    @JoinColumn(name = "veiculo_id", nullable = false)
     private Veiculo veiculo;
 
     @OneToOne

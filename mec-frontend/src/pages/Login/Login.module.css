@@ -26,7 +26,8 @@
 
 .input {
   border-radius: 8px;
-  padding: 12px;
+  padding: 16px;
+  font-size: 1.05rem;
   border: 1px solid #dee2e6;
 }
 
@@ -61,12 +62,12 @@
 
 .loginButton {
   width: 100%;
-  padding: 12px;
+  padding: 16px;
   border-radius: 8px;
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   border: none;
-  font-weight: 600;
-  font-size: 1rem;
+  font-weight: 700;
+  font-size: 1.125rem;
   transition: transform 0.2s;
 }
 
@@ -97,6 +98,15 @@
   background-color: #f8f9fa;
   border-radius: 8px;
   text-align: center;
+}
+
+.iconToggle {
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  padding: 6px 10px;
 }
 
 .testUsers small {

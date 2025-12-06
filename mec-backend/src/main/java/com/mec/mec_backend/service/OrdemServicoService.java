@@ -101,6 +101,15 @@ public class OrdemServicoService {
         }
 
         OrdemServico saved = ordemServicoRepository.save(ordem);
+
+        OrdemHistorico h = new OrdemHistorico();
+        h.setOrdemServico(saved);
+        h.setAcao("SERVICO_CANCELADO");
+        h.setDetalhes(motivo != null && !motivo.isBlank() ? "Serviço cancelado: " + motivo : "Serviço cancelado");
+        h.setUsuario(getCurrentUser());
+        h.setCreatedAt(LocalDateTime.now());
+        ordemHistoricoRepository.save(h);
+
         return OrdemServicoResponse.fromEntity(saved);
     }
 
@@ -122,6 +131,15 @@ public class OrdemServicoService {
         }
 
         OrdemServico saved = ordemServicoRepository.save(ordem);
+
+        OrdemHistorico h = new OrdemHistorico();
+        h.setOrdemServico(saved);
+        h.setAcao("SERVICO_CONFIRMADO_PARA_CONSERTO");
+        h.setDetalhes("Serviço confirmado e iniciado o conserto");
+        h.setUsuario(getCurrentUser());
+        h.setCreatedAt(LocalDateTime.now());
+        ordemHistoricoRepository.save(h);
+
         return OrdemServicoResponse.fromEntity(saved);
     }
 
@@ -138,6 +156,15 @@ public class OrdemServicoService {
         ordem.setStatus(OrdemStatus.EM_FINALIZACAO);
         ordem.setUpdatedBy(getCurrentUser());
         OrdemServico saved = ordemServicoRepository.save(ordem);
+
+        OrdemHistorico h = new OrdemHistorico();
+        h.setOrdemServico(saved);
+        h.setAcao("CONSERTO_FINALIZADO");
+        h.setDetalhes("Conserto finalizado, aguardando conclusão");
+        h.setUsuario(getCurrentUser());
+        h.setCreatedAt(LocalDateTime.now());
+        ordemHistoricoRepository.save(h);
+
         return OrdemServicoResponse.fromEntity(saved);
     }
 
@@ -156,6 +183,15 @@ public class OrdemServicoService {
         ordem.setConcludedBy(getCurrentUser());
 
         OrdemServico saved = ordemServicoRepository.save(ordem);
+
+        OrdemHistorico h = new OrdemHistorico();
+        h.setOrdemServico(saved);
+        h.setAcao("SERVICO_FINALIZADO");
+        h.setDetalhes("Serviço finalizado e concluído");
+        h.setUsuario(getCurrentUser());
+        h.setCreatedAt(LocalDateTime.now());
+        ordemHistoricoRepository.save(h);
+
         return OrdemServicoResponse.fromEntity(saved);
     }
 

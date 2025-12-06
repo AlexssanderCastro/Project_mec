@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Container, Row, Col, Form, Button, Card, Toast, ToastContainer } from 'react-bootstrap';
+import { Container, Row, Col, Form, Button, Card, Toast, ToastContainer, InputGroup } from 'react-bootstrap';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import Layout from '../../components/layout/Layout';
@@ -8,6 +8,7 @@ import styles from './Login.module.css';
 const Login: React.FC = () => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<{[key: string]: string}>({});
@@ -20,6 +21,8 @@ const Login: React.FC = () => {
     
     if (name === 'username' && !value.trim()) {
       errors.username = 'O campo usuário é obrigatório';
+    } else if (name === 'username' && value.trim().length > 0 && value.trim().length < 3) {
+      errors.username = 'O usuário deve ter pelo menos 3 caracteres';
     }
     
     if (name === 'password' && !value.trim()) {
@@ -86,7 +89,15 @@ const Login: React.FC = () => {
         navigate('/dashboard');
       }
     } catch (err: any) {
-      setError(err.response?.data?.message || 'Erro ao fazer login. Verifique suas credenciais.');
+      const status = err?.response?.status;
+      if (status === 401) {
+        setError('Usuário ou senha incorretos');
+      } else {
+        const resp = err?.response?.data;
+        const message = resp?.message || (typeof resp === 'string' && resp) || err?.response?.statusText || err?.message || 'Erro ao fazer login. Verifique suas credenciais.';
+        setError(message);
+      }
+      console.error('Login error:', err);
     } finally {
       setLoading(false);
     }
@@ -123,14 +134,19 @@ const Login: React.FC = () => {
 
                   <Form.Group className="mb-4">
                     <Form.Label>Senha</Form.Label>
-                    <Form.Control
-                      type="password"
-                      placeholder="Digite sua senha"
-                      value={password}
-                      onChange={(e) => handlePasswordChange(e.target.value)}
-                      onBlur={() => handleBlur('password')}
-                      className={`${styles.input} ${fieldErrors.password && touched.password ? styles.inputError : ''}`}
-                    />
+                    <InputGroup>
+                      <Form.Control
+                        type={showPassword ? 'text' : 'password'}
+                        placeholder="Digite sua senha"
+                        value={password}
+                        onChange={(e) => handlePasswordChange(e.target.value)}
+                        onBlur={() => handleBlur('password')}
+                        className={`${styles.input} ${fieldErrors.password && touched.password ? styles.inputError : ''}`}
+                      />
+                      <Button variant="outline-secondary" type="button" onClick={() => setShowPassword(s => !s)} className={styles.iconToggle}>
+                        <i className={`fas ${showPassword ? 'fa-eye-slash' : 'fa-eye'}`} aria-hidden="true"></i>
+                      </Button>
+                    </InputGroup>
                     {fieldErrors.password && touched.password && (
                       <div className={styles.errorMessage}>{fieldErrors.password}</div>
                     )}

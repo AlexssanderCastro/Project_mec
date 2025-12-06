@@ -25,7 +25,8 @@ const OrdemDetail: React.FC = () => {
   const [, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [avancarClicked, setAvancarClicked] = useState(false);
-  const [validationErrors, setValidationErrors] = useState<{ dataInicio?: string; dataConclusao?: string; cliente?: string }>({});
+  const [validationErrors, setValidationErrors] = useState<{ dataInicio?: string; cliente?: string; descricao?: string; valorUnitario?: string; quantidade?: string; observacoes?: string; maoDeObra?: string; diagnostico?: string }>({});
+  const [touched, setTouched] = useState<{[key: string]: boolean}>({});
 
   const [showConfirmCancel, setShowConfirmCancel] = useState(false);
   const [showConfirmStart, setShowConfirmStart] = useState(false);
@@ -41,7 +42,6 @@ const OrdemDetail: React.FC = () => {
   const [maoDeObra, setMaoDeObra] = useState<number | null>(null);
   const [diagnostico, setDiagnostico] = useState<string>('');
   const [dataInicioInput, setDataInicioInput] = useState('');
-  const [dataConclusaoInput, setDataConclusaoInput] = useState('');
 
   useEffect(() => {
     if (id) carregar(Number(id));
@@ -50,6 +50,47 @@ const OrdemDetail: React.FC = () => {
   const isEditable = (ordem as any)?.status === 'CRIADA';
 
   const orcamentoEditable = !!(ordem as any)?.orcamentoId && (ordem as any)?.status === 'EM_ANALISE' && !(orcamento?.submittedAt);
+
+  const validateItemOrcamento = () => {
+    const errors: {[key: string]: string} = {};
+    if (!descricao || descricao.trim().length < 3) {
+      errors.descricao = 'A descrição é obrigatória e deve ter no mínimo 3 caracteres';
+    } else if (descricao.length > 1000) {
+      errors.descricao = 'A descrição deve ter no máximo 1000 caracteres';
+    }
+    
+    const valor = parseFloat(valorUnitario);
+    if (!valorUnitario || isNaN(valor) || valor <= 0) {
+      errors.valorUnitario = 'O valor unitário é obrigatório e deve ser maior que zero';
+    }
+    
+    if (!quantidade || quantidade < 1) {
+      errors.quantidade = 'A quantidade é obrigatória e deve ser no mínimo 1';
+    }
+    
+    setValidationErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+
+  const validateOrcamento = () => {
+    const errors: {[key: string]: string} = {};
+    
+    const maoDeObraAtual = maoDeObra ?? orcamento?.maoDeObra;
+    const diagnosticoAtual = diagnostico ?? orcamento?.diagnostico;
+    
+    if (maoDeObraAtual === null || maoDeObraAtual === undefined || maoDeObraAtual <= 0) {
+      errors.maoDeObra = 'A mão de obra deve ser maior que zero';
+    }
+    
+    if (!diagnosticoAtual || diagnosticoAtual.trim() === '') {
+      errors.diagnostico = 'O diagnóstico é obrigatório';
+    } else if (diagnosticoAtual.length > 5000) {
+      errors.diagnostico = 'O diagnóstico deve ter no máximo 5000 caracteres';
+    }
+    
+    setValidationErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
 
   const formatHistoricoAcao = (acao?: string) => {
     if (!acao) return '';
@@ -75,8 +116,13 @@ const OrdemDetail: React.FC = () => {
       const o = await ordemService.buscarPorId(orderId);
       setOrdem(o);
       setOrcamentoEnabled(!!(o as any)?.orcamentoId);
-      setDataInicioInput((o as any)?.dataInicio ? String((o as any).dataInicio).split('T')[0] : '');
-      setDataConclusaoInput((o as any)?.dataConclusao ? String((o as any).dataConclusao).split('T')[0] : '');
+      
+      if ((o as any)?.dataInicio) {
+        setDataInicioInput(String((o as any).dataInicio).split('T')[0]);
+      } else {
+        const hoje = new Date().toISOString().split('T')[0];
+        setDataInicioInput(hoje);
+      }
       if ((o as any)?.orcamentoId) {
         const orc = await orcamentoService.buscarPorId((o as any).orcamentoId);
           setMaoDeObra(orc.maoDeObra ?? null);
@@ -179,17 +225,7 @@ const OrdemDetail: React.FC = () => {
       errs.dataInicio = 'Data de início é obrigatória';
     }
 
-    if (dataConclusaoInput && dataInicioInput) {
-      try {
-        const dInicio = new Date(dataInicioInput);
-        const dConclusao = new Date(dataConclusaoInput);
-        if (dConclusao < dInicio) {
-          errs.dataConclusao = 'Data de conclusão não pode ser anterior à data de início';
-        }
-      } catch (e) {
-        
-      }
-    }
+
 
     if (Object.keys(errs).length > 0) {
       setValidationErrors(errs);
@@ -200,9 +236,9 @@ const OrdemDetail: React.FC = () => {
     setLoading(true);
     try {
       const payload: any = {
+        veiculoId: (ordem as any)?.veiculo?.id,
         observacoes: (ordem as any)?.observacoes,
-        dataInicio: dataInicioInput ? `${dataInicioInput}T00:00:00` : null,
-        dataConclusao: dataConclusaoInput ? `${dataConclusaoInput}T00:00:00` : null
+        dataInicio: dataInicioInput ? `${dataInicioInput}T00:00:00` : null
       };
       await ordemService.atualizarOrdem(Number(id), payload);
       let newO = await carregar(Number(id));
@@ -255,6 +291,12 @@ const OrdemDetail: React.FC = () => {
   const handleSalvarOrcamento = async () => {
     if (!orcamento) return setError('Orçamento não carregado');
     if (!orcamentoEditable) return setError('Não é possível salvar o orçamento neste estado');
+    
+    if (!validateOrcamento()) {
+      setError('Corrija os erros antes de salvar');
+      return;
+    }
+    
     try {
       const payload = {
         itens: orcamento.itens || [],
@@ -273,7 +315,14 @@ const OrdemDetail: React.FC = () => {
   const handleAddItem = async () => {
     if (!orcamento) return setError('Orçamento não carregado');
     if (!orcamentoEditable) return setError('Não é possível adicionar itens a este orçamento neste estado');
-    if (!selectedProdutoId) return setError('Selecione um produto antes de adicionar');
+    
+    setTouched({descricao: true, valorUnitario: true, quantidade: true});
+    
+    if (!validateItemOrcamento()) {
+      setError('Preencha todos os campos obrigatórios corretamente');
+      return;
+    }
+    
     try {
       const payload = { produtoId: selectedProdutoId, descricao: descricao || null, valorUnitario: valorUnitario ? Number(valorUnitario) : null, quantidade };
       console.debug('Adding item payload:', payload);
@@ -284,6 +333,8 @@ const OrdemDetail: React.FC = () => {
       setValorUnitario('');
       setSelectedProdutoId(null);
       setQuantidade(1);
+      setValidationErrors({});
+      setTouched({});
       setSuccess('Item adicionado');
     } catch (e) {
       console.error('Erro ao adicionar item', e);
@@ -301,11 +352,22 @@ const OrdemDetail: React.FC = () => {
     if (!orcamento) return setError('Orçamento não carregado');
     if (orcamento.submittedAt) return setError('Orçamento já foi submetido');
     if (!(ordem as any)?.status || (ordem as any)?.status !== 'EM_ANALISE') return setError('Ordem não está em análise; não é possível submeter o orçamento');
+    
+    setTouched({...touched, maoDeObra: true, diagnostico: true});
+    
+    const maoDeObraAtual = maoDeObra ?? orcamento.maoDeObra;
+    const diagnosticoAtual = diagnostico ?? orcamento.diagnostico;
+    
+    if (!validateOrcamento()) {
+      setError('Corrija os erros antes de submeter o orçamento');
+      return;
+    }
+    
     try {
       const payload: any = {
         itens: orcamentoItems.length ? orcamentoItems.map(it => ({ id: it.id, produtoId: it.produtoId ?? null, descricao: it.descricao ?? null, valorUnitario: it.valorUnitario != null ? Number(it.valorUnitario) : (it.valor != null ? Number(it.valor) : null), quantidade: it.quantidade != null ? Number(it.quantidade) : null })) : undefined,
-        maoDeObra: maoDeObra ?? orcamento.maoDeObra ?? undefined,
-        diagnostico: diagnostico ?? orcamento.diagnostico ?? undefined
+        maoDeObra: maoDeObraAtual,
+        diagnostico: diagnosticoAtual
       };
       await orcamentoService.submitOrcamento(orcamento.id, payload);
       setSuccess('Orçamento submetido');
@@ -481,25 +543,37 @@ const OrdemDetail: React.FC = () => {
                         as="textarea"
                         rows={3}
                         value={(ordem as any)?.observacoes ?? ''}
-                        onChange={e => setOrdem(prev => ({ ...(prev as any), observacoes: e.target.value }))}
+                        onChange={e => { 
+                          setOrdem(prev => ({ ...(prev as any), observacoes: e.target.value })); 
+                          setValidationErrors({...validationErrors, observacoes: ''});
+                        }}
+                        onBlur={() => setTouched({...touched, observacoes: true})}
                         placeholder="Observações sobre o serviço"
                         disabled={!isEditable}
+                        isInvalid={!!validationErrors.observacoes && touched.observacoes}
                       />
+                      <Form.Control.Feedback type="invalid">{validationErrors.observacoes}</Form.Control.Feedback>
+                      {(ordem as any)?.observacoes && <Form.Text className="text-muted">{((ordem as any)?.observacoes || '').length}/5000 caracteres</Form.Text>}
                     </Form.Group>
 
-                    <div className="d-flex gap-2 mb-3">
-                      <Form.Group controlId="dataInicio">
-                        <Form.Label>Data Início</Form.Label>
-                        <Form.Control type="date" value={dataInicioInput} onChange={e => setDataInicioInput(e.target.value)} disabled={!isEditable} isInvalid={!!validationErrors.dataInicio} />
-                        <Form.Control.Feedback type="invalid">{validationErrors.dataInicio}</Form.Control.Feedback>
-                      </Form.Group>
+                    <Form.Group className="mb-3" controlId="dataInicio">
+                      <Form.Label>Data Início</Form.Label>
+                      <Form.Control type="date" value={dataInicioInput} onChange={e => setDataInicioInput(e.target.value)} disabled={!isEditable} isInvalid={!!validationErrors.dataInicio} />
+                      <Form.Control.Feedback type="invalid">{validationErrors.dataInicio}</Form.Control.Feedback>
+                    </Form.Group>
 
-                      <Form.Group controlId="dataConclusao">
+                    {(ordem as any)?.dataConclusao && (
+                      <Form.Group className="mb-3" controlId="dataConclusao">
                         <Form.Label>Data Conclusão</Form.Label>
-                        <Form.Control type="date" value={dataConclusaoInput} onChange={e => setDataConclusaoInput(e.target.value)} disabled={!isEditable} isInvalid={!!validationErrors.dataConclusao} />
-                        <Form.Control.Feedback type="invalid">{validationErrors.dataConclusao}</Form.Control.Feedback>
+                        <Form.Control 
+                          type="date" 
+                          value={(ordem as any)?.dataConclusao ? String((ordem as any).dataConclusao).split('T')[0] : ''} 
+                          disabled 
+                          readOnly 
+                        />
+                        <Form.Text className="text-muted">Data definida automaticamente ao finalizar o serviço</Form.Text>
                       </Form.Group>
-                    </div>
+                    )}
 
                     <div className="d-flex gap-2">
                       <Button
@@ -509,8 +583,7 @@ const OrdemDetail: React.FC = () => {
                           try {
                             const payload: any = {
                               observacoes: (ordem as any)?.observacoes,
-                              dataInicio: dataInicioInput ? `${dataInicioInput}T00:00:00` : null,
-                              dataConclusao: dataConclusaoInput ? `${dataConclusaoInput}T00:00:00` : null
+                              dataInicio: dataInicioInput ? `${dataInicioInput}T00:00:00` : null
                             };
                             await ordemService.atualizarOrdem(Number(id), payload);
                             setSuccess('Informações salvas');
@@ -635,53 +708,114 @@ const OrdemDetail: React.FC = () => {
                       {orcamentoEditable && (
                         <>
                           <h6>Adicionar Item</h6>
-                          <div className="d-flex gap-2 mb-2">
-                            <Form.Select value={selectedProdutoId ?? ''} onChange={(e) => {
-                              const v = e.target.value;
-                              if (!v) {
-                                setSelectedProdutoId(null);
-                                setDescricao('');
-                                setValorUnitario('');
-                                return;
-                              }
-                              const pid = Number(v);
-                              setSelectedProdutoId(pid);
-                              const p = (produtoSuggestions.length ? produtoSuggestions : produtos).find(x => x.id === pid);
-                              if (p) {
-                                setDescricao(p.nome);
-                                setValorUnitario(String(p.precoAtual));
-                              }
-                            }}>
-                              <option value="">Selecione um produto</option>
-                              {(produtoSuggestions.length ? produtoSuggestions : produtos).map(p => (
-                                <option key={p.id} value={p.id}>{p.nome}{p.codigo ? ` (${p.codigo})` : ''} — {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(p.precoAtual)}</option>
-                              ))}
-                            </Form.Select>
-                            <Form.Control style={{ width: 160 }} placeholder="Valor unit." value={valorUnitario} onChange={(e) => setValorUnitario(e.target.value)} />
-                            <Form.Control style={{ width: 120 }} type="number" value={quantidade} onChange={(e) => setQuantidade(Number(e.target.value))} />
-                            <Button onClick={async () => {
-                              if (!selectedProdutoId) return setError('Selecione um produto antes de adicionar');
-                              await handleAddItem();
-                            }}>Adicionar</Button>
+                          <div className="mb-3">
+                            <Form.Group className="mb-2">
+                              <Form.Label>Produto</Form.Label>
+                              <Form.Select value={selectedProdutoId ?? ''} onChange={(e) => {
+                                const v = e.target.value;
+                                if (!v) {
+                                  setSelectedProdutoId(null);
+                                  setDescricao('');
+                                  setValorUnitario('');
+                                  return;
+                                }
+                                const pid = Number(v);
+                                setSelectedProdutoId(pid);
+                                const p = (produtoSuggestions.length ? produtoSuggestions : produtos).find(x => x.id === pid);
+                                if (p) {
+                                  setDescricao(p.nome);
+                                  setValorUnitario(String(p.precoAtual));
+                                }
+                              }}>
+                                <option value="">Selecione um produto</option>
+                                {(produtoSuggestions.length ? produtoSuggestions : produtos).map(p => (
+                                  <option key={p.id} value={p.id}>{p.nome}{p.codigo ? ` (${p.codigo})` : ''} — {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(p.precoAtual)}</option>
+                                ))}
+                              </Form.Select>
+                            </Form.Group>
+                            
+                            <Form.Group className="mb-2">
+                              <Form.Label>Descrição *</Form.Label>
+                              <Form.Control 
+                                type="text"
+                                placeholder="Descrição do item" 
+                                value={descricao} 
+                                onChange={(e) => { setDescricao(e.target.value); setValidationErrors({...validationErrors, descricao: ''}); }}
+                                onBlur={() => setTouched({...touched, descricao: true})}
+                                isInvalid={!!validationErrors.descricao && touched.descricao}
+                              />
+                              <Form.Control.Feedback type="invalid">{validationErrors.descricao}</Form.Control.Feedback>
+                            </Form.Group>
+                            
+                            <div className="d-flex gap-2 mb-2">
+                              <Form.Group style={{ flex: 1 }}>
+                                <Form.Label>Valor Unitário *</Form.Label>
+                                <Form.Control 
+                                  type="number"
+                                  step="0.01"
+                                  placeholder="0.00" 
+                                  value={valorUnitario} 
+                                  onChange={(e) => { setValorUnitario(e.target.value); setValidationErrors({...validationErrors, valorUnitario: ''}); }}
+                                  onBlur={() => setTouched({...touched, valorUnitario: true})}
+                                  isInvalid={!!validationErrors.valorUnitario && touched.valorUnitario}
+                                />
+                                <Form.Control.Feedback type="invalid">{validationErrors.valorUnitario}</Form.Control.Feedback>
+                              </Form.Group>
+                              
+                              <Form.Group style={{ flex: 1 }}>
+                                <Form.Label>Quantidade *</Form.Label>
+                                <Form.Control 
+                                  type="number" 
+                                  min="1"
+                                  value={quantidade} 
+                                  onChange={(e) => { setQuantidade(Number(e.target.value)); setValidationErrors({...validationErrors, quantidade: ''}); }}
+                                  onBlur={() => setTouched({...touched, quantidade: true})}
+                                  isInvalid={!!validationErrors.quantidade && touched.quantidade}
+                                />
+                                <Form.Control.Feedback type="invalid">{validationErrors.quantidade}</Form.Control.Feedback>
+                              </Form.Group>
+                            </div>
+                            
+                            <Button onClick={handleAddItem}>Adicionar Item</Button>
                           </div>
                         </>
-                      )}
-
-                      <div className={styles.separator} style={{ marginTop: 12, marginBottom: 8 }}>
+                      )}                      <div className={styles.separator} style={{ marginTop: 12, marginBottom: 8 }}>
                         <hr />
                         <div className={styles.separatorTitle}><small>Totais</small></div>
                       </div>
 
                       <Form.Group className="mb-3" controlId="maoDeObra">
                         <Form.Label>Mão de obra</Form.Label>
-                        <Form.Control type="number" value={maoDeObra ?? ''} onChange={e => setMaoDeObra(e.target.value ? Number(e.target.value) : null)} placeholder="Valor da mão de obra" disabled={!orcamentoEditable} />
+                        <Form.Control 
+                          type="number" 
+                          step="0.01"
+                          min="0"
+                          value={maoDeObra ?? ''} 
+                          onChange={e => { setMaoDeObra(e.target.value ? Number(e.target.value) : null); setValidationErrors({...validationErrors, maoDeObra: ''}); }}
+                          onBlur={() => setTouched({...touched, maoDeObra: true})}
+                          placeholder="Valor da mão de obra" 
+                          disabled={!orcamentoEditable}
+                          isInvalid={!!validationErrors.maoDeObra && touched.maoDeObra}
+                        />
+                        <Form.Control.Feedback type="invalid">{validationErrors.maoDeObra}</Form.Control.Feedback>
                       </Form.Group>
 
                       
 
                       <Form.Group className="mb-3" controlId="diagnostico">
                         <Form.Label>Diagnóstico</Form.Label>
-                        <Form.Control as="textarea" rows={3} value={diagnostico} onChange={e => setDiagnostico(e.target.value)} placeholder="Descreva o diagnóstico do serviço" disabled={!orcamentoEditable} />
+                        <Form.Control 
+                          as="textarea" 
+                          rows={3} 
+                          value={diagnostico} 
+                          onChange={e => { setDiagnostico(e.target.value); setValidationErrors({...validationErrors, diagnostico: ''}); }}
+                          onBlur={() => setTouched({...touched, diagnostico: true})}
+                          placeholder="Descreva o diagnóstico do serviço" 
+                          disabled={!orcamentoEditable}
+                          isInvalid={!!validationErrors.diagnostico && touched.diagnostico}
+                        />
+                        <Form.Control.Feedback type="invalid">{validationErrors.diagnostico}</Form.Control.Feedback>
+                        {diagnostico && <Form.Text className="text-muted">{diagnostico.length}/5000 caracteres</Form.Text>}
                       </Form.Group>
 
                       <div className="d-flex justify-content-end align-items-center gap-3">
@@ -713,24 +847,6 @@ const OrdemDetail: React.FC = () => {
                           )
                         )}
                       </div>
-
-                      
-                      <div className="d-flex gap-2 mt-3">
-                        {orcamento?.submittedAt && ['EM_ANALISE', 'AGUARDANDO_CONFIRMACAO'].includes(((ordem as any)?.status ?? '').toString()) && (
-                          <>
-                            <Button variant="danger" onClick={() => setShowConfirmCancel(true)}>Cancelar Ordem</Button>
-                            <Button variant="primary" onClick={() => setShowConfirmStart(true)}>Confirmar Serviço</Button>
-                          </>
-                        )}
-
-                        {(ordem as any)?.status === 'EM_ANDAMENTO' && (
-                          <Button variant="warning" onClick={() => setShowConfirmFinalizarConserto(true)}>Finalizar conserto</Button>
-                        )}
-
-                        {(ordem as any)?.status === 'EM_FINALIZACAO' && (
-                          <Button variant="success" onClick={() => setShowConfirmConcluir(true)}>Finalizar Ordem</Button>
-                        )}
-                      </div>
                     </div>
                   )}
                 </Tab.Pane>
@@ -748,6 +864,25 @@ const OrdemDetail: React.FC = () => {
                 </Tab.Pane>
               </Tab.Content>
             </Tab.Container>
+          )}
+
+          {ordem && orcamento?.submittedAt && (
+            <div className="d-flex gap-2 mt-4 pt-3" style={{borderTop: '1px solid #dee2e6'}}>
+              {['EM_ANALISE', 'AGUARDANDO_CONFIRMACAO'].includes(((ordem as any)?.status ?? '').toString()) && (
+                <>
+                  <Button variant="danger" onClick={() => setShowConfirmCancel(true)}>Cancelar Ordem</Button>
+                  <Button variant="primary" onClick={() => setShowConfirmStart(true)}>Confirmar Serviço</Button>
+                </>
+              )}
+
+              {(ordem as any)?.status === 'EM_ANDAMENTO' && (
+                <Button variant="warning" onClick={() => setShowConfirmFinalizarConserto(true)}>Finalizar conserto</Button>
+              )}
+
+              {(ordem as any)?.status === 'EM_FINALIZACAO' && (
+                <Button variant="success" onClick={() => setShowConfirmConcluir(true)}>Finalizar Ordem</Button>
+              )}
+            </div>
           )}
         </Card.Body>
         

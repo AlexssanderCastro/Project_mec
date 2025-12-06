@@ -20,6 +20,7 @@ import com.mec.mec_backend.dto.ReabastecerEstoqueRequest;
 import com.mec.mec_backend.model.Produto;
 import com.mec.mec_backend.service.ProdutoService;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 @RestController
@@ -50,7 +51,7 @@ public class ProdutoController {
     
     @PostMapping
     @PreAuthorize("hasRole('GERENTE')")
-    public ResponseEntity<Produto> cadastrarProduto(@RequestBody ProdutoRequest request) {
+    public ResponseEntity<Produto> cadastrarProduto(@Valid @RequestBody ProdutoRequest request) {
         return ResponseEntity.ok(produtoService.cadastrarProduto(request));
     }
     
@@ -58,7 +59,7 @@ public class ProdutoController {
     @PreAuthorize("hasRole('GERENTE')")
     public ResponseEntity<Produto> atualizarProduto(
             @PathVariable Long id,
-            @RequestBody ProdutoRequest request) {
+            @Valid @RequestBody ProdutoRequest request) {
         return ResponseEntity.ok(produtoService.atualizarProduto(id, request));
     }
     

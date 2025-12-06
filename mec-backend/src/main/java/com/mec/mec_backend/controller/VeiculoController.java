@@ -21,6 +21,7 @@ import com.mec.mec_backend.dto.VeiculoRequest;
 import com.mec.mec_backend.dto.VeiculoResponse;
 import com.mec.mec_backend.service.VeiculoService;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 @RestController
@@ -58,7 +59,7 @@ public class VeiculoController {
     @PostMapping
     @PreAuthorize("hasAnyRole('CLIENTE', 'GERENTE')")
     public ResponseEntity<VeiculoResponse> cadastrarVeiculo(
-            @RequestBody VeiculoRequest request,
+            @Valid @RequestBody VeiculoRequest request,
             Authentication authentication) {
         return ResponseEntity.ok(veiculoService.cadastrarVeiculoParaUsuarioAtual(request));
     }
@@ -67,7 +68,7 @@ public class VeiculoController {
     @PreAuthorize("hasAnyRole('CLIENTE', 'GERENTE')")
     public ResponseEntity<VeiculoResponse> atualizarVeiculo(
             @PathVariable Long id,
-            @RequestBody VeiculoRequest request,
+            @Valid @RequestBody VeiculoRequest request,
             Authentication authentication) {
         return ResponseEntity.ok(veiculoService.atualizarVeiculoParaUsuarioAtual(id, request));
     }

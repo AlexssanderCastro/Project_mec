@@ -15,6 +15,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.mec.mec_backend.dto.VeiculoRequest;
 import com.mec.mec_backend.dto.VeiculoResponse;
+import com.mec.mec_backend.exception.BusinessException;
 import com.mec.mec_backend.model.Cliente;
 import com.mec.mec_backend.model.Role;
 import com.mec.mec_backend.model.Usuario;
@@ -38,7 +39,7 @@ public class VeiculoService {
     
     public List<VeiculoResponse> listarMeusVeiculos(Usuario usuario) {
         if (usuario.getCliente() == null) {
-            throw new RuntimeException("Cliente não encontrado");
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Cliente não encontrado");
         }
         
         List<Veiculo> veiculos = veiculoRepository.findByClienteIdAndAtivoTrue(usuario.getCliente().getId());
@@ -75,29 +76,34 @@ public class VeiculoService {
     
     public VeiculoResponse buscarVeiculoPorId(Long id) {
         Veiculo veiculo = veiculoRepository.findById(id)
-            .orElseThrow(() -> new RuntimeException("Veículo não encontrado"));
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Veículo não encontrado"));
         return VeiculoResponse.fromEntity(veiculo);
     }
     
     public Veiculo buscarPorId(Long id) {
         return veiculoRepository.findById(id)
-            .orElseThrow(() -> new RuntimeException("Veículo não encontrado"));
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Veículo não encontrado"));
     }
     
     @Transactional
     public VeiculoResponse cadastrarVeiculo(VeiculoRequest request, Usuario usuario) {
         validarEDefinirClienteId(request, usuario);
+        String placaNormalized = request.getPlaca() != null ? request.getPlaca().toUpperCase().replaceAll("\\s","") : "";
         
-        if (veiculoRepository.existsByPlacaAndAtivoTrue(request.getPlaca())) {
-            throw new RuntimeException("Já existe um veículo cadastrado com esta placa");
+        validarFormatoPlaca(placaNormalized);
+        
+        String placaNoHyphen = placaNormalized.replace("-", "");
+
+        if (veiculoRepository.existsByPlacaAndAtivoTrue(placaNormalized) || veiculoRepository.existsByPlacaAndAtivoTrue(placaNoHyphen)) {
+            throw new BusinessException(HttpStatus.CONFLICT, "Já existe um veículo cadastrado com esta placa");
         }
         
         Cliente cliente = clienteRepository.findById(request.getClienteId())
-            .orElseThrow(() -> new RuntimeException("Cliente não encontrado"));
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Cliente não encontrado"));
         
         Veiculo veiculo = new Veiculo();
         veiculo.setCliente(cliente);
-        veiculo.setPlaca(request.getPlaca().toUpperCase());
+        veiculo.setPlaca(placaNormalized);
         veiculo.setMarca(request.getMarca());
         veiculo.setModelo(request.getModelo());
         veiculo.setAno(request.getAno());
@@ -115,19 +121,24 @@ public class VeiculoService {
         validarEDefinirClienteId(request, usuario);
         
         Veiculo veiculo = buscarPorId(id);
+        String placaNormalized = request.getPlaca() != null ? request.getPlaca().toUpperCase().replaceAll("\\s","") : "";
         
-        if (!veiculo.getPlaca().equalsIgnoreCase(request.getPlaca()) && 
-            veiculoRepository.existsByPlacaAndAtivoTrueAndIdNot(request.getPlaca(), id)) {
-            throw new RuntimeException("Já existe um veículo cadastrado com esta placa");
+        validarFormatoPlaca(placaNormalized);
+        
+        String placaNoHyphen = placaNormalized.replace("-", "");
+
+        if (!veiculo.getPlaca().equalsIgnoreCase(placaNormalized) && 
+            (veiculoRepository.existsByPlacaAndAtivoTrueAndIdNot(placaNormalized, id) || veiculoRepository.existsByPlacaAndAtivoTrueAndIdNot(placaNoHyphen, id))) {
+            throw new BusinessException(HttpStatus.CONFLICT, "Já existe um veículo cadastrado com esta placa");
         }
         
         if (request.getClienteId() != null && !veiculo.getCliente().getId().equals(request.getClienteId())) {
             Cliente cliente = clienteRepository.findById(request.getClienteId())
-                .orElseThrow(() -> new RuntimeException("Cliente não encontrado"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Cliente não encontrado"));
             veiculo.setCliente(cliente);
         }
         
-        veiculo.setPlaca(request.getPlaca().toUpperCase());
+        veiculo.setPlaca(placaNormalized);
         veiculo.setMarca(request.getMarca());
         veiculo.setModelo(request.getModelo());
         veiculo.setAno(request.getAno());
@@ -152,13 +163,26 @@ public class VeiculoService {
     private void validarEDefinirClienteId(VeiculoRequest request, Usuario usuario) {
         if (usuario.getRole() == Role.CLIENTE) {
             if (usuario.getCliente() == null) {
-                throw new RuntimeException("Cliente não encontrado");
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Cliente não encontrado");
             }
             request.setClienteId(usuario.getCliente().getId());
         } else if (usuario.getRole() == Role.GERENTE) {
             if (request.getClienteId() == null) {
-                throw new RuntimeException("Cliente deve ser informado");
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cliente deve ser informado");
             }
+        }
+    }
+
+    private void validarFormatoPlaca(String placaNormalized) {
+        if (placaNormalized.length() < 7 || placaNormalized.length() > 8) {
+            throw new BusinessException(HttpStatus.BAD_REQUEST, "Formato de placa inválido");
+        }
+        
+        boolean formatoAntigoComHifen = placaNormalized.matches("^[A-Z]{3}-[0-9]{4}$");
+        boolean formatoMercosul = placaNormalized.matches("^[A-Z]{3}[0-9][A-Z][0-9]{2}$");
+        
+        if (!formatoAntigoComHifen && !formatoMercosul) {
+            throw new BusinessException(HttpStatus.BAD_REQUEST, "Formato de placa inválido. Use ABC-1234 (antigo) ou ABC1D23 (Mercosul)");
         }
     }
 

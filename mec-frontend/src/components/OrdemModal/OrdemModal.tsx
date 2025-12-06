@@ -19,6 +19,7 @@ const OrdemModal: React.FC<Props> = ({ show, onHide, clientes, onCreated }) => {
   const [selectedVeiculoId, setSelectedVeiculoId] = useState<number | undefined>(undefined);
   const [loadingVehicles, setLoadingVehicles] = useState(false);
   const [error, setError] = useState('');
+  const [touched, setTouched] = useState({ cliente: false, veiculo: false });
 
   useEffect(() => {
     if (!show) {
@@ -26,6 +27,7 @@ const OrdemModal: React.FC<Props> = ({ show, onHide, clientes, onCreated }) => {
       setVeiculos([]);
       setSelectedVeiculoId(undefined);
       setError('');
+      setTouched({ cliente: false, veiculo: false });
     }
   }, [show]);
 
@@ -49,8 +51,16 @@ const OrdemModal: React.FC<Props> = ({ show, onHide, clientes, onCreated }) => {
 
   const handleCreate = async () => {
     setError('');
-    if (!selectedClientId) return setError('Selecione um cliente');
-    if (!selectedVeiculoId) return setError('Selecione um veículo');
+    setTouched({ cliente: true, veiculo: true });
+    
+    if (!selectedClientId) {
+      setError('Selecione um cliente');
+      return;
+    }
+    if (!selectedVeiculoId) {
+      setError('Selecione um veículo');
+      return;
+    }
 
     try {
       const resp = await ordemService.criarOrdem({ clienteId: selectedClientId, veiculoId: selectedVeiculoId });
@@ -72,23 +82,42 @@ const OrdemModal: React.FC<Props> = ({ show, onHide, clientes, onCreated }) => {
             <Col md={8}>
               <Form.Group className="mb-3">
                 <Form.Label>Cliente *</Form.Label>
-                <Form.Select value={selectedClientId ?? ''} onChange={(e) => setSelectedClientId(Number(e.target.value) || undefined)}>
+                <Form.Select 
+                  value={selectedClientId ?? ''} 
+                  onChange={(e) => {
+                    setSelectedClientId(Number(e.target.value) || undefined);
+                    setTouched({...touched, cliente: true});
+                  }}
+                  onBlur={() => setTouched({...touched, cliente: true})}
+                  isInvalid={!selectedClientId && touched.cliente}
+                >
                   <option value="">Selecione um cliente</option>
                   {clientes.map(c => (
                     <option key={c.id} value={c.id}>{c.nome} - {c.email}</option>
                   ))}
                 </Form.Select>
+                <Form.Control.Feedback type="invalid">Selecione um cliente</Form.Control.Feedback>
               </Form.Group>
             </Col>
             <Col md={4}>
               <Form.Group className="mb-3">
                 <Form.Label>Veículo *</Form.Label>
-                <Form.Select value={selectedVeiculoId ?? ''} onChange={(e) => setSelectedVeiculoId(Number(e.target.value) || undefined)} disabled={!selectedClientId || loadingVehicles}>
+                <Form.Select 
+                  value={selectedVeiculoId ?? ''} 
+                  onChange={(e) => {
+                    setSelectedVeiculoId(Number(e.target.value) || undefined);
+                    setTouched({...touched, veiculo: true});
+                  }}
+                  onBlur={() => setTouched({...touched, veiculo: true})}
+                  disabled={!selectedClientId || loadingVehicles}
+                  isInvalid={!selectedVeiculoId && touched.veiculo}
+                >
                   <option value="">Selecione um veículo</option>
                   {veiculos.map(v => (
                     <option key={v.id} value={v.id}>{v.placa} - {v.marca} {v.modelo}</option>
                   ))}
                 </Form.Select>
+                <Form.Control.Feedback type="invalid">Selecione um veículo</Form.Control.Feedback>
               </Form.Group>
             </Col>
           </Row>

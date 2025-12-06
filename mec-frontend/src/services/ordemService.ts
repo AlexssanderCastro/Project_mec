@@ -35,7 +35,11 @@ export const ordemService = {
   criarOrdem: async (payload: { clienteId: number; veiculoId?: number; numeroOrdem?: string; observacoes?: string }) => {
     const params: any = { clienteId: payload.clienteId };
     if (payload.veiculoId) params.veiculoId = payload.veiculoId;
-    const response = await api.post('/ordens', { numeroOrdem: payload.numeroOrdem, observacoes: payload.observacoes }, { params });
+    const response = await api.post('/ordens', { 
+      veiculoId: payload.veiculoId,
+      numeroOrdem: payload.numeroOrdem, 
+      observacoes: payload.observacoes 
+    }, { params });
     return response.data;
   },
 

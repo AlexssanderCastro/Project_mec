@@ -16,6 +16,9 @@ import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -31,18 +34,23 @@ public class Agendamento {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotNull(message = "O cliente é obrigatório")
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "cliente_id")
+    @JoinColumn(name = "cliente_id", nullable = false)
     private Cliente cliente;
 
+    @NotNull(message = "O veículo é obrigatório")
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "veiculo_id")
+    @JoinColumn(name = "veiculo_id", nullable = false)
     private Veiculo veiculo;
 
-    @Column(name = "tipo_servico")
+    @NotBlank(message = "O tipo de serviço é obrigatório")
+    @Size(min = 3, max = 100, message = "O tipo de serviço deve ter entre 3 e 100 caracteres")
+    @Column(name = "tipo_servico", nullable = false, length = 100)
     private String tipoServico;
 
-    @Column(name = "data_agendada")
+    @NotNull(message = "A data do agendamento é obrigatória")
+    @Column(name = "data_agendada", nullable = false)
     private LocalDateTime dataAgendada;
 
     private AgendamentoStatus status = AgendamentoStatus.AGENDADO;
