@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Produto: ' + ${produto.nome}">Detalhes do Produto</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        .details-container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+        }
+        .gradient-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .info-label { font-weight: 600; color: #666; }
+        .info-value { color: #333; font-size: 16px; }
+        .price { font-size: 24px; font-weight: 700; color: #28a745; }
+        .stock-low { color: #dc3545; font-weight: 600; }
+        .stock-ok { color: #28a745; font-weight: 600; }
+        
+        .back-btn:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+        
+        h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 16px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .badge-success {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .badge-danger {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .card {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+        
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .info-item {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .info-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            color: #999;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+        
+        .info-value {
+            font-size: 16px;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        .price {
+            font-size: 24px;
+            font-weight: 700;
+            color: #28a745;
+        }
+        
+        .stock-low {
+            color: #dc3545;
+        }
+        
+        .stock-ok {
+            color: #28a745;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn-warning {
+            background: #ffc107;
+            color: #000;
+        }
+        
+        .btn-warning:hover {
+            background: #e0a800;
+        }
+        
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #218838;
+        }
+        
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+        
+    </style>
+</head>
+<body>
+    <div class="details-container">
+        <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+            <h1 class="gradient-header h2">📦 Detalhes do Produto</h1>
+            <a th:href="@{/produtos}" class="btn btn-secondary">← Voltar</a>
+        </div>
+        
+        <div class="card mb-4">
+            
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="p-3 bg-white rounded border-start border-primary border-4">
+                        <span class="info-label">ID</span>
+                        <span class="info-value d-block" th:text="${produto.id}">1</span>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="p-3 bg-white rounded border-start border-primary border-4">
+                        <span class="info-label">Código</span>
+                        <span class="info-value d-block" th:text="${produto.codigo}">PROD001</span>
+                    </div>
+                </div>
+                
+                <div class="col-md-12">
+                    <div class="p-3 bg-white rounded border-start border-primary border-4">
+                        <span class="info-label">Nome</span>
+                        <span class="info-value d-block" th:text="${produto.nome}">Óleo Motor</span>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="p-3 bg-white rounded border-start border-primary border-4">
+                        <span class="info-label">Preço Atual</span>
+                        <span class="price d-block" th:text="'R$ ' + ${#numbers.formatDecimal(produto.precoAtual, 1, 2)}">R$ 50,00</span>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="p-3 bg-white rounded border-start border-primary border-4">
+                        <span class="info-label">Estoque Atual</span>
+                        <span th:class="${produto.estoqueAtual < 10 ? 'stock-low' : 'stock-ok'}" 
+                              style="font-size: 20px; font-weight: 600; display: block;"
+                              th:text="${produto.estoqueAtual} + ' unidades'">10 unidades</span>
+                    </div>
+                </div>
+                
+                <div class="col-md-12">
+                    <div class="p-3 bg-white rounded border-start border-primary border-4">
+                        <span class="info-label">Status</span>
+                        <div class="mt-1">
+                            <span th:if="${produto.ativo}" class="badge bg-success">✓ Ativo</span>
+                            <span th:unless="${produto.ativo}" class="badge bg-danger">✗ Inativo</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div th:if="${produto.descricao != null and !produto.descricao.isEmpty()}" class="card mb-4">
+            <h3 class="h5 mb-3">📝 Descrição</h3>
+            <p class="text-muted mb-0" th:text="${produto.descricao}">Descrição do produto</p>
+        </div>
+        
+        <div class="d-flex gap-2 flex-wrap">
+            <a th:href="@{/produtos/{id}/editar(id=${produto.id})}" class="btn btn-warning">✏️ Editar</a>
+            <a th:href="@{/produtos/{id}/reabastecer(id=${produto.id})}" class="btn btn-success">📦 Reabastecer</a>
+            <form th:action="@{/produtos/{id}/excluir(id=${produto.id})}" method="post" class="d-inline"
+                  onsubmit="return confirm('Deseja realmente excluir este produto?');">
+                <button type="submit" class="btn btn-danger">🗑️ Excluir</button>
+            </form>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/common.js}"></script>
+</body>
+</html>

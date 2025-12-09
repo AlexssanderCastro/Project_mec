@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${id != null ? 'Editar Produto' : 'Novo Produto'}">Formulário de Produto</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link th:href="@{/css/form.css}" rel="stylesheet">
+</head>
+<body>
+    <div class="form-container">
+        <h1 class="gradient-header mb-4" th:text="${id != null ? '✏️ Editar Produto' : '➕ Novo Produto'}">Formulário</h1>
+        
+        <div th:if="${erro}" class="alert alert-danger" th:text="${erro}"></div>
+        
+        <form th:action="${id != null ? '/produtos/' + id + '/editar' : '/produtos/novo'}" 
+              method="post" th:object="${produto}">
+            
+            <div class="mb-3">
+                <label for="nome" class="form-label">Nome <span class="text-danger">*</span></label>
+                <input type="text" id="nome" th:field="*{nome}" class="form-control" required>
+                <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('nome')}" th:errors="*{nome}"></div>
+            </div>
+            
+            <div class="mb-3">
+                <label for="codigo" class="form-label">Código <span class="text-danger">*</span></label>
+                <input type="text" id="codigo" th:field="*{codigo}" class="form-control" required>
+                <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('codigo')}" th:errors="*{codigo}"></div>
+            </div>
+            
+            <div class="mb-3">
+                <label for="descricao" class="form-label">Descrição</label>
+                <textarea id="descricao" th:field="*{descricao}" class="form-control" rows="4"></textarea>
+                <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('descricao')}" th:errors="*{descricao}"></div>
+            </div>
+            
+            <div class="mb-3">
+                <label for="precoAtual" class="form-label">Preço (R$) <span class="text-danger">*</span></label>
+                <input type="number" id="precoAtual" th:field="*{precoAtual}" 
+                       class="form-control" step="0.01" min="0" required>
+                <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('precoAtual')}" th:errors="*{precoAtual}"></div>
+            </div>
+            
+            <div class="mb-3">
+                <label for="estoqueAtual" class="form-label">Estoque Atual <span class="text-danger">*</span></label>
+                <input type="number" id="estoqueAtual" th:field="*{estoqueAtual}" 
+                       class="form-control" min="0" required>
+                <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('estoqueAtual')}" th:errors="*{estoqueAtual}"></div>
+            </div>
+            
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-primary flex-grow-1">
+                    <span th:text="${id != null ? '💾 Salvar Alterações' : '➕ Cadastrar Produto'}">Salvar</span>
+                </button>
+                <a th:href="@{/produtos}" class="btn btn-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/common.js}"></script>
+</body>
+</html>

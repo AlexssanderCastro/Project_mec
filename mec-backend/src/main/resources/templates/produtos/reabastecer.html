@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reabastecer Estoque</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link th:href="@{/css/restock.css}" rel="stylesheet">
+</head>
+<body>
+    <div class="restock-container">
+        <h1 class="gradient-header text-center mb-4">📦 Reabastecer Estoque</h1>
+        
+        <div class="product-info">
+            <h2 class="h5 mb-2" th:text="${produto.nome}">Nome do Produto</h2>
+            <p class="mb-1">Código: <strong th:text="${produto.codigo}">PROD001</strong></p>
+            <p class="mb-0">Estoque Atual: <strong th:text="${produto.estoqueAtual} + ' unidades'">10 unidades</strong></p>
+        </div>
+        
+        <form th:action="@{/produtos/{id}/reabastecer(id=${produto.id})}" method="post">
+            <div class="mb-4">
+                <label for="quantidade" class="form-label fw-bold">Quantidade a Adicionar</label>
+                <input type="number" id="quantidade" name="quantidade" class="form-control form-control-lg"
+                       min="1" required autofocus placeholder="Digite a quantidade">
+                <div class="form-text">Informe quantas unidades deseja adicionar ao estoque</div>
+            </div>
+            
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-success flex-grow-1">✅ Confirmar</button>
+                <a th:href="@{/produtos/{id}(id=${produto.id})}" class="btn btn-secondary">❌ Cancelar</a>
+            </div>
+        </form>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/common.js}"></script>
+</body>
+</html>

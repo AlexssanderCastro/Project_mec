@@ -67,6 +67,12 @@ public class ClienteService {
             .collect(Collectors.toList());
     }
 
+    public ClienteResponse buscarPorId(Long id) {
+        Cliente cliente = clienteRepository.findById(id)
+            .orElseThrow(() -> new RuntimeException("Cliente não encontrado"));
+        return ClienteResponse.fromCliente(cliente);
+    }
+
     public ClienteResponse atualizarCliente(Long id, UpdateClienteRequest request) {
         Cliente cliente = clienteRepository.findById(id)
             .orElseThrow(() -> new RuntimeException("Cliente não encontrado"));
