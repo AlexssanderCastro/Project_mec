@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Cliente: ' + ${cliente.nome}">Detalhes do Cliente</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link th:href="@{/css/details.css}" rel="stylesheet">
+</head>
+<body>
+    <div class="details-container">
+        <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+            <h1 class="gradient-header h2">👤 Detalhes do Cliente</h1>
+            <a th:href="@{/clientes}" class="btn btn-secondary">← Voltar</a>
+        </div>
+        
+        <div class="card mb-4">
+            <h3 class="h5 mb-3">👤 Informações Pessoais</h3>
+            
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="p-3 bg-white rounded border-start border-primary border-4">
+                        <span class="info-label">ID</span>
+                        <span class="info-value d-block" th:text="${cliente.id}">1</span>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="p-3 bg-white rounded border-start border-primary border-4">
+                        <span class="info-label">Nome Completo</span>
+                        <span class="info-value d-block" th:text="${cliente.nome}">João Silva</span>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="p-3 bg-white rounded border-start border-primary border-4">
+                        <span class="info-label">CPF</span>
+                        <span class="info-value d-block" th:text="${cliente.cpf}">123.456.789-00</span>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="p-3 bg-white rounded border-start border-primary border-4">
+                        <span class="info-label">Email</span>
+                        <span class="info-value d-block" th:text="${cliente.email}">joao@email.com</span>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="p-3 bg-white rounded border-start border-primary border-4">
+                        <span class="info-label">Telefone</span>
+                        <span class="info-value d-block" th:text="${cliente.telefone}">11 99999-9999</span>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="p-3 bg-white rounded border-start border-primary border-4">
+                        <span class="info-label">Status</span>
+                        <div class="mt-1">
+                            <span th:if="${cliente.ativo}" class="badge bg-success">✓ Ativo</span>
+                            <span th:unless="${cliente.ativo}" class="badge bg-danger">✗ Inativo</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mb-4">
+            <h3 class="h5 mb-3">🚙 Veículos Cadastrados</h3>
+            
+            <div th:if="${veiculos != null and !veiculos.isEmpty()}" class="list-group list-group-flush">
+                <div class="list-group-item d-flex justify-content-between align-items-center" 
+                     th:each="veiculo : ${veiculos}">
+                    <div class="d-flex gap-3 align-items-center">
+                        <span style="font-size: 32px;">🚗</span>
+                        <div>
+                            <div class="fw-bold">
+                                <span th:text="${veiculo.marca}">Toyota</span>
+                                <span th:text="${veiculo.modelo}">Corolla</span>
+                            </div>
+                            <div class="text-muted small">
+                                <span th:text="${veiculo.placa}">ABC-1234</span> •
+                                <span th:text="${veiculo.ano}">2020</span> •
+                                <span th:text="${veiculo.cor}">Preto</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div th:if="${veiculos == null or veiculos.isEmpty()}" 
+                 class="text-center text-muted py-4">
+                <p class="mb-0">Nenhum veículo cadastrado para este cliente</p>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/common.js}"></script>
+</body>
+</html>
